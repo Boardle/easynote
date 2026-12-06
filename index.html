@@ -2,78 +2,295 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>업무노트 - 연결 테스트</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="업무노트">
+<title>업무노트</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://pds.pulmuone.com/api/engine/common.css">
 <link rel="stylesheet" href="https://pds.pulmuone.com/api/engine/themes/lime.css">
+<!-- 다크 모드용 테마: 평소에는 적용하지 않고, 다크 모드를 켤 때만 적용합니다. -->
+<link id="dark-theme" rel="stylesheet" href="https://pds.pulmuone.com/api/engine/themes/dark-teal.css" media="not all">
+<script>
+// 화면이 그려지기 전에 다크 모드를 먼저 적용하여 깜빡임을 막습니다.
+(function () {
+  try {
+    var saved = localStorage.getItem("wn-dark");
+    var dark = saved === null ? matchMedia("(prefers-color-scheme: dark)").matches : saved === "1";
+    if (dark) {
+      document.documentElement.classList.add("dark");
+      document.getElementById("dark-theme").media = "all";
+    }
+  } catch (e) {}
+})();
+</script>
 <style>
-  body { margin: 0; background: var(--pds-bg-layer-basement); color: var(--pds-fg-neutral); }
-  main { display: flex; flex-direction: column; gap: var(--pds-sp-24); padding: var(--pds-sp-24) var(--pds-sp-16); margin: 0 auto; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--pds-bg-layer-basement); color: var(--pds-fg-neutral); }
   [hidden] { display: none !important; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li, .line { display: flex; align-items: center; justify-content: space-between; gap: var(--pds-sp-08); padding: var(--pds-sp-04) 0; }
-  form { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
-  form .grow { flex: 1 1 var(--pds-sp-96); width: auto; }
-  form .date { width: auto; }
-  .item { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-  .done { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
-  .who { overflow-wrap: anywhere; }
+  button { font-family: inherit; }
+
+  /* ── 로그인 화면 ── */
+  #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--pds-sp-24) var(--pds-sp-16); box-sizing: border-box; }
+  #login-screen .card { width: min(420px, 100%); }
+  #login-error { margin: 0; }
+  .login-actions { display: flex; flex-direction: column; gap: var(--pds-sp-12); }
+  .login-actions .btn { width: 100%; }
+
+  /* ── 상단 메뉴줄 ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 40; display: flex; align-items: center; flex-wrap: wrap; gap: var(--pds-sp-08);
+    padding: var(--pds-sp-08) var(--pds-sp-16); background: var(--pds-bg-layer-default); border-bottom: 1px solid var(--pds-stroke-neutral-weak);
+  }
+  .logo { margin: 0 var(--pds-sp-08) 0 0; white-space: nowrap; }
+  .menu-wrap { position: relative; display: inline-flex; }
+  .menu-wrap .popover { width: min(300px, calc(100vw - 32px)); padding: var(--pds-sp-08); }
+  .menu-list { display: flex; flex-direction: column; gap: var(--pds-sp-04); }
+  .menu-list .btn { width: 100%; justify-content: flex-start; }
+  .menu-list .btn svg, .topbar .btn svg, .blk .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .menu-sep { height: 1px; margin: var(--pds-sp-04) 0; background: var(--pds-stroke-neutral-weak); }
+  .menu-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pds-sp-12); padding: var(--pds-sp-08) var(--pds-sp-12); }
+  .menu-note { margin: 0; padding: var(--pds-sp-04) var(--pds-sp-12); color: var(--pds-fg-neutral-subtle); overflow-wrap: anywhere; }
+  .menu-help { margin: 0; padding: var(--pds-sp-08) var(--pds-sp-12); color: var(--pds-fg-neutral-muted); background: var(--pds-bg-neutral-subtle); border-radius: var(--pds-r-08); word-break: keep-all; }
+  .search-wrap { position: relative; flex: 1 1 240px; min-width: 0; }
+  .search-wrap .popover { left: 0; right: 0; width: auto; max-height: min(60vh, 480px); overflow: auto; padding: var(--pds-sp-08); }
+  .result { display: flex; align-items: center; gap: var(--pds-sp-12); width: 100%; box-sizing: border-box; padding: var(--pds-sp-08) var(--pds-sp-12); border: 0; border-radius: var(--pds-r-08); background: transparent; color: var(--pds-fg-neutral); text-align: left; cursor: pointer; }
+  .result:hover, .result[aria-selected="true"] { background: var(--pds-bg-neutral-weak); }
+  .result .badge { flex-shrink: 0; }
+  .result-text { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .result-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result-sub { color: var(--pds-fg-neutral-subtle); }
+  mark { background: var(--pds-bg-brand-weak); color: inherit; border-radius: var(--pds-r-04); }
+  .search-empty { margin: 0; padding: var(--pds-sp-12); color: var(--pds-fg-neutral-subtle); }
+  #banner { margin: var(--pds-sp-16) var(--pds-sp-16) 0; }
+
+  /* ── 격자 캔버스 ── */
+  #stage { box-sizing: border-box; max-width: 1600px; margin: 0 auto; padding: var(--pds-sp-16) var(--pds-sp-16) var(--pds-sp-96); }
+  #canvas { position: relative; width: 100%; min-height: 50vh; }
+  body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+  #gridlines { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .gdot { position: absolute; width: var(--pds-sp-04); height: var(--pds-sp-04); border-radius: var(--pds-r-half); background: var(--pds-stroke-neutral-weak); }
+  #ghost { position: absolute; z-index: 1; box-sizing: border-box; border: 2px dashed var(--pds-stroke-brand); border-radius: var(--pds-r-12); background: var(--pds-bg-brand-subtle); pointer-events: none; transition: left .08s, top .08s, width .08s, height .08s; }
+  .blk { position: absolute; z-index: 2; box-sizing: border-box; transition: left .14s ease, top .14s ease, width .14s ease, height .14s ease; }
+  .blk.is-active { z-index: 30; transition: none; }
+  .blk.is-active > .card, .blk.is-active > .shape-body { box-shadow: var(--pds-shadow-elevated); }
+  .blk.is-selected { z-index: 5; }
+  .blk.is-selected > .card, .blk.is-selected > .shape-body { outline: 2px solid var(--pds-stroke-brand); outline-offset: 2px; }
+  .blk.flash > .card, .blk.flash > .shape-body { outline: 3px solid var(--pds-stroke-brand); outline-offset: 3px; }
+  .blk > .card { height: 100%; margin: 0; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+  .blk-head { display: flex; flex-direction: row; align-items: center; gap: var(--pds-sp-04); flex-shrink: 0; cursor: grab; touch-action: none; }
+  .blk-head .grip { cursor: grab; touch-action: none; }
+  .blk-title { flex: 1; min-width: 0; height: var(--pds-sp-32); padding: 0 var(--pds-sp-08); border: 1px solid transparent; border-radius: var(--pds-r-08); background: transparent; color: var(--pds-fg-neutral); font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; cursor: text; }
+  .blk-title:hover { border-color: var(--pds-stroke-neutral-weak); }
+  .blk-title:focus { outline: none; border-color: var(--pds-stroke-brand); background: var(--pds-bg-input); }
+  .blk-title::placeholder { color: var(--pds-fg-placeholder); }
+  .blk-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--pds-sp-12); }
+  .resize { position: absolute; right: 0; bottom: 0; z-index: 3; width: var(--pds-sp-24); height: var(--pds-sp-24); padding: 0; border: 0; background: transparent; color: transparent; cursor: nwse-resize; touch-action: none; }
+  .blk:hover .resize, .blk.is-selected .resize, .blk.is-active .resize, .resize:focus-visible { color: var(--pds-fg-neutral-subtle); }
+  .resize svg { width: 14px; height: 14px; display: block; margin: auto; }
+  #canvas.stack { display: flex; flex-direction: column; gap: var(--pds-sp-12); height: auto !important; }
+  #canvas.stack .blk { position: relative; left: auto !important; top: auto !important; width: auto !important; transition: none; }
+  #canvas.stack .resize, #canvas.stack .grip, #canvas.stack #ghost { display: none; }
+  #canvas.stack .blk-head { cursor: default; touch-action: auto; }
+  .only-stack { display: none !important; }
+  #canvas.stack .only-stack { display: inline-flex !important; }
+  @media (max-width: 719px) {
+    .logo { display: none; }
+    .menu-wrap { position: static; }
+    .menu-wrap .popover { left: var(--pds-sp-16); right: var(--pds-sp-16); width: auto; top: 100%; }
+  }
+
+  /* 할 일 */
+  .todo-form { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
+  .todo-form .grow { flex: 1 1 120px; width: auto; min-width: 0; }
+  .todo-form .date { flex: 0 0 auto; width: auto; }
+  .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .todo-list li { display: flex; align-items: center; gap: var(--pds-sp-04); padding: var(--pds-sp-04) 0; }
+  .todo-text { min-width: 0; flex: 1; overflow-wrap: anywhere; text-align: left; }
+  .todo-text.done { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
+  .todo-edit { flex: 1; min-width: 0; width: auto; }
+  .todo-empty { margin: 0; color: var(--pds-fg-neutral-subtle); }
+  .check { display: inline-flex; align-items: center; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer; }
+  .todo-list li { gap: var(--pds-sp-08); }
+
+  /* 메모 */
+  .memo-text { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; }
+
+  /* 달력 */
+  .cal-nav { display: flex; align-items: center; gap: var(--pds-sp-04); }
+  .cal-label { flex: 1; text-align: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--pds-sp-04); }
+  .cal-dow { text-align: center; color: var(--pds-fg-neutral-subtle); }
+  .cal-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: var(--pds-sp-40); padding: 0; border: 1px solid transparent; border-radius: var(--pds-r-08); background: transparent; color: var(--pds-fg-neutral); cursor: pointer; }
+  .cal-day:hover { background: var(--pds-bg-neutral-weak); }
+  .cal-day.out { color: var(--pds-fg-disabled); }
+  .cal-day.sun:not(.out) { color: var(--pds-fg-critical-contrast); }
+  .cal-day.today, .cal-day.today.sun:not(.out) { background: var(--pds-bg-brand-solid); color: var(--pds-fg-neutral-inverted); }
+  .cal-day.sel { border-color: var(--pds-stroke-brand); }
+  .cal-dot { width: 5px; height: 5px; border-radius: var(--pds-r-half); background: var(--pds-bg-brand-solid); }
+  .cal-day.today .cal-dot { background: var(--pds-fg-neutral-inverted); }
+  .cal-dot.none { background: transparent; }
+  .cal-list { margin: 0; padding: 0; list-style: none; color: var(--pds-fg-neutral-muted); }
+  .cal-list li { overflow-wrap: anywhere; }
+
+  /* 도형 */
+  .shape-body { position: relative; width: 100%; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: var(--pds-sp-08); border: 2px solid var(--shape-stroke); background: var(--shape-fill); color: var(--pds-fg-neutral); cursor: grab; touch-action: none; text-align: center; overflow: hidden; }
+  .shape-body.rect { border-radius: var(--pds-r-04); }
+  .shape-body.round { border-radius: var(--pds-r-16); }
+  .shape-body.ellipse { border-radius: 50%; }
+  .shape-body.diamond { border: 0; background: transparent; }
+  .shape-body svg.dia { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .shape-body svg.dia polygon { fill: var(--shape-fill); stroke: var(--shape-stroke); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .shape-label { position: relative; max-width: 100%; overflow-wrap: anywhere; }
+  .shape-tools { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: var(--pds-sp-12); cursor: default; }
+  .tone-row { display: flex; gap: var(--pds-sp-08); }
+  .tone { width: var(--pds-sp-24); height: var(--pds-sp-24); padding: 0; border: 2px solid var(--shape-stroke); border-radius: var(--pds-r-half); background: var(--shape-fill); cursor: pointer; }
+  .tone[aria-pressed="true"] { outline: 2px solid var(--pds-stroke-brand); outline-offset: 2px; }
+  .tools-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--pds-sp-08); }
+  .t-neutral { --shape-fill: var(--pds-bg-neutral-weak); --shape-stroke: var(--pds-stroke-neutral-solid); }
+  .t-brand { --shape-fill: var(--pds-bg-brand-weak); --shape-stroke: var(--pds-stroke-brand); }
+  .t-informative { --shape-fill: var(--pds-bg-informative-weak); --shape-stroke: var(--pds-fg-informative); }
+  .t-positive { --shape-fill: var(--pds-bg-positive-weak); --shape-stroke: var(--pds-fg-positive); }
+  .t-warning { --shape-fill: var(--pds-bg-warning-weak); --shape-stroke: var(--pds-fg-warning); }
+  .t-critical { --shape-fill: var(--pds-bg-critical-weak); --shape-stroke: var(--pds-fg-critical); }
+
+  /* 빈 화면 안내, 삭제 확인 */
+  #empty { max-width: 560px; margin: var(--pds-sp-48) auto 0; }
+  dialog { width: min(400px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; color: var(--pds-fg-neutral); }
+  dialog::backdrop { background: var(--pds-bg-overlay); }
+  dialog .card { margin: 0; box-shadow: var(--pds-shadow-modal); }
+  dialog .card-footer { display: flex; justify-content: flex-end; gap: var(--pds-sp-08); }
 </style>
 </head>
 <body>
-<main class="pds-container">
+
+<!-- 시작 확인 중 -->
+<p id="boot" class="pds-t-body2" style="padding: var(--pds-sp-24); color: var(--pds-fg-neutral-subtle);">불러오는 중입니다.</p>
+
+<!-- 로그인 화면 -->
+<section id="login-screen" hidden>
   <div class="card">
     <div class="card-header">
       <h1 class="pds-t-h3">업무노트</h1>
-      <p class="card-description">PC와 스마트폰에서 접속, 로그인, 동기화 여부를 확인합니다.</p>
+      <p class="card-description">일정, 할 일, 메모를 한곳에서 관리합니다. Google 계정으로 로그인하십시오.</p>
     </div>
-    <div class="card-content">
-      <div class="callout callout-caution" role="status">
+    <div class="card-content login-actions">
+      <button id="login" type="button" class="btn btn-brand-solid btn-l">Google 계정으로 로그인</button>
+      <div id="login-error" class="callout callout-caution" role="alert" hidden>
         <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
-        <p class="callout-body"><span class="callout-title">주의</span>&nbsp;&nbsp;회사 자료와 민감한 개인정보는 입력하지 마십시오. 사이트 관리자는 저장된 내용을 볼 수 있습니다.</p>
+        <p class="callout-body" id="login-error-text"></p>
       </div>
     </div>
+    <div class="card-footer">
+      <p class="pds-t-body3" style="margin: 0; color: var(--pds-fg-neutral-subtle);">저장한 내용은 로그인한 본인만 볼 수 있습니다. 회사 자료와 민감한 개인정보는 입력하지 마십시오.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 업무 화면 -->
+<div id="app" hidden>
+  <header class="topbar">
+    <h1 class="pds-t-sub1 logo">업무노트</h1>
+
+    <div class="menu-wrap">
+      <button type="button" class="btn btn-neutral-weak btn-m" data-menu="create" aria-expanded="false" aria-controls="menu-create" aria-haspopup="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>생성
+      </button>
+      <div id="menu-create" class="popover" hidden>
+        <div class="menu-list">
+          <button type="button" class="btn btn-ghost btn-m" data-create="calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>달력
+          </button>
+          <button type="button" class="btn btn-ghost btn-m" data-create="todo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>할 일 추가
+          </button>
+          <button type="button" class="btn btn-ghost btn-m" data-create="memo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h6M8 13h8M8 17h5"/></svg>메모
+          </button>
+          <button type="button" class="btn btn-ghost btn-m" data-create="shape">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="m17 3 4 4-4 4-4-4z"/></svg>도형
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-wrap">
+      <button type="button" class="btn btn-neutral-weak btn-m" data-menu="settings" aria-expanded="false" aria-controls="menu-settings" aria-haspopup="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정
+      </button>
+      <div id="menu-settings" class="popover" hidden>
+        <div class="menu-list">
+          <p class="pds-t-sub2 menu-note" style="padding-top: var(--pds-sp-08);">로그인 계정</p>
+          <p id="account" class="pds-t-body3 menu-note" style="padding-top: 0;"></p>
+          <div class="menu-sep"></div>
+          <div class="menu-row">
+            <label for="dark-switch" class="pds-t-body2">다크 모드</label>
+            <input id="dark-switch" type="checkbox" class="switch" role="switch">
+          </div>
+          <button type="button" id="install" class="btn btn-ghost btn-m">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01M12 7v6m-3-3 3 3 3-3"/></svg>홈 화면에 추가
+          </button>
+          <p id="install-help" class="pds-t-body3 menu-help" hidden></p>
+          <button type="button" id="autoalign" class="btn btn-ghost btn-m">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>블록 자동 정렬
+          </button>
+          <div class="menu-sep"></div>
+          <button type="button" id="switch-account" class="btn btn-ghost btn-m">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>계정 전환
+          </button>
+          <button type="button" id="logout" class="btn btn-ghost btn-m">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>로그아웃
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <form id="search-form" class="search-bar" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" class="search-bar-input" type="search" enterkeyhint="search" autocomplete="off" aria-label="전체 검색" aria-controls="search-panel" placeholder="제목, 할 일, 메모, 도형 안의 글자를 검색해 보십시오 ( / 키로 이동 )">
+        <button type="button" class="search-bar-clear" aria-label="지우기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor" opacity="0.16"/><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="1.667" stroke-linecap="round"/></svg></button>
+      </form>
+      <div id="search-panel" class="popover" role="listbox" aria-label="검색 결과" hidden></div>
+    </div>
+  </header>
+
+  <div id="banner" class="callout callout-caution" role="alert" hidden>
+    <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
+    <p class="callout-body" id="banner-text"></p>
   </div>
 
-  <div class="card">
-    <div class="card-header"><h2 class="card-title">연결 상태</h2></div>
-    <div class="card-content">
-      <ul class="pds-t-body2">
-        <li>화면 열기<span class="badge badge-positive-weak">정상</span></li>
-        <li>Firebase 프로그램 받기<span id="s-sdk" class="badge badge-neutral-weak">확인 중</span></li>
-        <li>로그인 서버<span id="s-authnet" class="badge badge-neutral-weak">확인 중</span></li>
-        <li>데이터 서버<span id="s-dbnet" class="badge badge-neutral-weak">확인 중</span></li>
-        <li>Firebase 설정<span id="s-config" class="badge badge-neutral-weak">확인 중</span></li>
-        <li>로그인<span id="s-login" class="badge badge-neutral-weak">대기</span></li>
-        <li>데이터 읽기·저장<span id="s-data" class="badge badge-neutral-weak">대기</span></li>
-      </ul>
+  <main id="stage">
+    <div id="canvas">
+      <div id="ghost" hidden></div>
     </div>
-    <div class="card-content">
-      <p id="message" class="pds-t-body3" role="alert"></p>
-      <p id="who" class="pds-t-body3 who" hidden>로그인 계정: <strong id="email"></strong></p>
+    <div id="empty" class="card" hidden>
+      <div class="card-header">
+        <h2 class="card-title">빈 화면입니다</h2>
+        <p class="card-description">위쪽 '생성' 메뉴에서 달력, 할 일, 메모, 도형을 추가하십시오. 블록은 격자에 맞추어 이동하고 크기를 조절할 수 있습니다.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 삭제 확인 -->
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <div class="card">
+    <div class="card-header">
+      <h2 id="confirm-title" class="card-title">블록을 삭제하시겠습니까?</h2>
+      <p id="confirm-desc" class="card-description"></p>
     </div>
     <div class="card-footer">
-      <button id="login" type="button" class="btn btn-brand-solid btn-l" hidden>Google로 로그인</button>
-      <button id="logout" type="button" class="btn btn-neutral-outline btn-s" hidden>로그아웃</button>
+      <button type="button" id="confirm-cancel" class="btn btn-neutral-outline btn-m">취소</button>
+      <button type="button" id="confirm-ok" class="btn btn-neutral-solid btn-m">삭제</button>
     </div>
   </div>
-
-  <div id="tasks-card" class="card" hidden>
-    <div class="card-header">
-      <h2 class="card-title">할 일 동기화 테스트</h2>
-      <p class="card-description">PC에서 추가한 항목이 휴대전화에도 표시되면 성공입니다.</p>
-    </div>
-    <div class="card-content">
-      <form id="form">
-        <input id="text" class="input grow" placeholder="예시 할 일" maxlength="200" aria-label="할 일" required>
-        <input id="due" class="input date" type="date" aria-label="마감일">
-        <button type="submit" class="btn btn-neutral-solid btn-m">추가</button>
-      </form>
-    </div>
-    <div class="card-content"><ul id="list" class="pds-t-body2"></ul></div>
-  </div>
-</main>
+</dialog>
 
 <script type="module">
 // ▼ Firebase 콘솔의 웹 앱 설정값
@@ -87,152 +304,786 @@ const firebaseConfig = {
 
 const VERSION = "13.4.0";
 const $ = (id) => document.getElementById(id);
-const TONE = { ok: "positive", bad: "critical", wait: "neutral" };
-
-function status(id, tone, label) {
-  const el = $(id);
-  el.className = `badge badge-${TONE[tone]}-weak`;
-  el.textContent = label;
-}
+const COLS = 12, ROW = 40, GAP = 12;
+const DEF = { calendar: [4, 9], todo: [4, 8], memo: [4, 6], shape: [2, 3] };
+const MIN = { calendar: [3, 8], todo: [3, 4], memo: [2, 3], shape: [1, 1] };
+const NAME = { calendar: "달력", todo: "할 일", memo: "메모", shape: "도형" };
+const SHAPES = [["rect", "사각"], ["round", "둥근"], ["ellipse", "원"], ["diamond", "마름모"]];
+const TONES = [["neutral", "회색"], ["brand", "녹색"], ["informative", "파랑"], ["positive", "초록"], ["warning", "주황"], ["critical", "빨강"]];
 
 const HELP = {
   "auth/unauthorized-domain": "Firebase 콘솔의 Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가하십시오.",
   "auth/operation-not-allowed": "Authentication > 로그인 방법에서 Google을 사용 설정하십시오.",
   "auth/popup-blocked": "브라우저의 팝업 차단을 해제한 후 다시 눌러 주십시오.",
   "auth/popup-closed-by-user": "로그인 창이 닫혔습니다. 다시 눌러 주십시오.",
+  "auth/cancelled-popup-request": "로그인 창이 닫혔습니다. 다시 눌러 주십시오.",
   "auth/network-request-failed": "네트워크에서 로그인 서버 접속이 차단된 것으로 보입니다.",
   "permission-denied": "데이터에 접근할 수 없습니다. 사이트 관리자에게 문의하십시오."
 };
+const errText = (e) => (e && (HELP[e.code] || `오류: ${e.code || e.message}`)) || "";
 
-function showError(error) {
-  $("message").textContent = error ? (HELP[error.code] || `오류: ${error.code || error.message}`) : "";
+function banner(text) { $("banner-text").textContent = text || ""; $("banner").hidden = !text; }
+function loginError(text) { $("login-error-text").textContent = text || ""; $("login-error").hidden = !text; }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function svg(markup) { const t = document.createElement("template"); t.innerHTML = markup.trim(); return t.content.firstChild; }
+const ICON = {
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+  resize: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5 5 12M12 9l-3 3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+function iconButton(icon, label, cls = "btn btn-ghost btn-xs btn-icon-only") {
+  const b = el("button", cls); b.type = "button"; b.setAttribute("aria-label", label); b.append(svg(icon)); return b;
 }
 
-// 서버까지 통신이 되는지 대략 확인한다. 최종 확인은 로그인과 저장이다.
-async function reach(id, url) {
-  try {
-    await fetch(url, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
-    status(id, "ok", "응답 있음");
-  } catch {
-    status(id, "bad", "응답 없음");
-  }
+/* ───────── 다크 모드 ───────── */
+const darkLink = $("dark-theme");
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const probe = el("span"); probe.style.backgroundColor = "var(--pds-bg-layer-default)"; document.body.append(probe);
+  const color = getComputedStyle(probe).backgroundColor; probe.remove();
+  if (meta && color && color !== "rgba(0, 0, 0, 0)") meta.setAttribute("content", color);
 }
+function setDark(on, save = true) {
+  document.documentElement.classList.toggle("dark", on);
+  darkLink.media = on ? "all" : "not all";
+  $("dark-switch").checked = on;
+  if (save) { try { localStorage.setItem("wn-dark", on ? "1" : "0"); } catch {} }
+  syncThemeColor();
+}
+darkLink.addEventListener("error", () => {
+  setDark(false, false);
+  banner("다크 모드용 디자인 파일을 불러오지 못했습니다. 네트워크에서 차단되었을 수 있습니다.");
+});
+$("dark-switch").addEventListener("change", (e) => setDark(e.target.checked));
+setDark(document.documentElement.classList.contains("dark"), false);
 
-async function main() {
-  reach("s-authnet", "https://identitytoolkit.googleapis.com/");
-  reach("s-dbnet", "https://firestore.googleapis.com/");
-
-  const configured = Object.values(firebaseConfig).every(Boolean);
-  status("s-config", configured ? "ok" : "wait", configured ? "입력됨" : "입력 전");
-
-  let appSdk, authSdk, db_;
-  try {
-    const base = `https://www.gstatic.com/firebasejs/${VERSION}`;
-    [appSdk, authSdk, db_] = await Promise.all([
-      import(`${base}/firebase-app.js`),
-      import(`${base}/firebase-auth.js`),
-      import(`${base}/firebase-firestore.js`)
-    ]);
-    status("s-sdk", "ok", "정상");
-  } catch (error) {
-    status("s-sdk", "bad", "실패");
-    showError(error);
+/* ───────── 홈 화면에 추가 ───────── */
+let installEvent = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
+window.addEventListener("appinstalled", () => { installEvent = null; $("install").hidden = true; });
+if (standalone()) $("install").hidden = true;
+$("install").addEventListener("click", async () => {
+  const help = $("install-help");
+  if (installEvent) {
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch {}
+    installEvent = null;
     return;
   }
-  if (!configured) return;
+  const ua = navigator.userAgent;
+  let text;
+  if (/iPhone|iPad|iPod/.test(ua)) text = "Safari 하단의 공유 버튼을 누른 후 '홈 화면에 추가'를 선택하십시오. Safari가 아닌 브라우저에서는 보이지 않을 수 있습니다.";
+  else if (/Android/.test(ua)) text = "브라우저 오른쪽 위 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 선택하십시오.";
+  else text = "주소창 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴에서 '앱 설치' 또는 '바로 가기 만들기'를 선택하십시오.";
+  help.textContent = text;
+  help.hidden = !help.hidden;
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  const app = appSdk.initializeApp(firebaseConfig);
-  const auth = authSdk.getAuth(app);
-  // 여러 사람이 같은 PC를 쓸 수 있으므로 데이터를 기기에 저장해 두지 않는다(기본 메모리 캐시).
-  const db = db_.getFirestore(app);
+/* ───────── 메뉴(생성·설정) ───────── */
+function closeMenus(except) {
+  document.querySelectorAll("[data-menu]").forEach((b) => {
+    const panel = $("menu-" + b.dataset.menu);
+    if (panel !== except) { panel.hidden = true; b.setAttribute("aria-expanded", "false"); }
+  });
+}
+document.querySelectorAll("[data-menu]").forEach((b) => {
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const panel = $("menu-" + b.dataset.menu);
+    const open = panel.hidden;
+    closeMenus(panel); closeSearch();
+    panel.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+    if (open) { $("install-help").hidden = true; const first = panel.querySelector("button, input"); first && first.focus(); }
+  });
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".menu-wrap")) closeMenus();
+  if (!e.target.closest(".search-wrap")) closeSearch();
+  if (!e.target.closest(".blk") && !e.target.closest(".topbar") && !e.target.closest("dialog")) select(null);
+});
+document.addEventListener("click", (e) => {
+  const clear = e.target.closest(".search-bar-clear");
+  if (clear) { const i = clear.parentElement.querySelector(".search-bar-input"); i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); }
+});
 
-  let user = null;
-  let stop = null;
-  const tasks = () => db_.collection(db, "users", user.uid, "tasks");
-  const taskDoc = (id) => db_.doc(db, "users", user.uid, "tasks", id);
-  const run = (promise) => promise.catch(showError);
+/* ───────── 상태 ───────── */
+let fs, authSdk, auth, db, user = null;
+let unsubBlocks = null, unsubTasks = null;
+const blocks = new Map();   // id → { id, type, x, y, w, h, title, text, kind, tone, label }
+let tasks = [];             // { id, blockId, text, done, due, order }
+const views = new Map();    // id → { el, update(b), refreshTasks() }
+let selectedId = null, pendingFocus = null, drag = null;
+const timers = new Map();
 
-  function render(docs) {
-    const rows = docs.map((d) => ({ id: d.id, ...d.data() }));
-    rows.sort((a, b) => (a.done - b.done) || (a.due || "9999").localeCompare(b.due || "9999"));
-    $("list").replaceChildren(...rows.map(row));
+const col = (name) => fs.collection(db, "users", user.uid, name);
+const ref = (name, id) => fs.doc(db, "users", user.uid, name, id);
+const run = (p) => Promise.resolve(p).catch((e) => banner(errText(e)));
+
+function schedule(key, fn, delay = 500) {
+  clearTimeout(timers.get(key)?.t);
+  timers.set(key, { fn, t: setTimeout(() => { timers.delete(key); fn(); }, delay) });
+}
+function flush(key) {
+  const entry = timers.get(key); if (!entry) return;
+  clearTimeout(entry.t); timers.delete(key); entry.fn();
+}
+function flushAll() { [...timers.keys()].forEach(flush); }
+const hasPending = (key) => timers.has(key);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushAll(); });
+window.addEventListener("pagehide", flushAll);
+
+function patchBlock(id, patch) {
+  const b = blocks.get(id); if (!b) return;
+  Object.assign(b, patch);
+  run(fs.updateDoc(ref("blocks", id), patch));
+}
+
+/* ───────── 격자 계산 ───────── */
+const stackMode = () => matchMedia("(max-width: 719px)").matches;
+function metrics() {
+  const W = $("canvas").clientWidth || 1;
+  const colW = (W - GAP * (COLS - 1)) / COLS;
+  return { W, colW, pitchX: colW + GAP, pitchY: ROW + GAP };
+}
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+// 움직인 블록 하나를 기준으로, 겹치는 블록을 아래로 밀어 새 위치를 계산한다.
+function resolve(list, moved) {
+  const out = new Map([[moved.id, { x: moved.x, y: moved.y, w: moved.w, h: moved.h }]]);
+  const placed = [moved];
+  const others = list.filter((b) => b.id !== moved.id).map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h }))
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const c of others) {
+    let hit;
+    while ((hit = placed.find((p) => overlap(c, p)))) c.y = hit.y + hit.h;
+    placed.push(c); out.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
   }
-
-  function row(task) {
-    const li = document.createElement("li");
-
-    const check = document.createElement("button");
-    check.type = "button";
-    check.className = "pds-selection pds-selection-md pds-t-body2 item";
-    check.setAttribute("role", "checkbox");
-    check.setAttribute("aria-checked", String(task.done));
-    const mark = document.createElement("span");
-    mark.className = "pds-checkmark pds-mark-md pds-mark-brand" + (task.done ? " is-selected" : "");
-    if (task.done) {
-      mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  return out;
+}
+// 모든 블록을 위로 붙여 빈칸을 없앤다.
+function compact(list) {
+  const sorted = list.map((b) => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })).sort((a, b) => a.y - b.y || a.x - b.x);
+  const placed = [], out = new Map();
+  for (const c of sorted) {
+    while (c.y > 0 && !placed.some((p) => overlap({ ...c, y: c.y - 1 }, p))) c.y--;
+    placed.push(c); out.set(c.id, { x: c.x, y: c.y, w: c.w, h: c.h });
+  }
+  return out;
+}
+function findFree(w, h) {
+  const list = [...blocks.values()];
+  const bottom = list.reduce((m, b) => Math.max(m, b.y + b.h), 0);
+  for (let y = 0; y <= bottom; y++) {
+    for (let x = 0; x <= COLS - w; x++) {
+      if (!list.some((b) => overlap({ x, y, w, h }, b))) return { x, y };
     }
-    const label = document.createElement("span");
-    label.className = task.done ? "item done" : "item";
-    label.textContent = task.due ? `${task.text} (${task.due.slice(5).replace("-", "/")})` : task.text;
-    check.append(mark, label);
-    check.onclick = () => run(db_.updateDoc(taskDoc(task.id), { done: !task.done }));
+  }
+  return { x: 0, y: bottom };
+}
 
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "btn-ghost btn-s";
-    remove.textContent = "삭제";
-    remove.onclick = () => {
-      if (confirm("이 항목을 삭제하시겠습니까?")) run(db_.deleteDoc(taskDoc(task.id)));
-    };
+function showGrid() {
+  const m = metrics(), rows = Math.ceil($("canvas").clientHeight / m.pitchY) + 6;
+  const wrap = el("div"); wrap.id = "gridlines"; wrap.setAttribute("aria-hidden", "true");
+  const dots = [];
+  for (let c = 0; c <= COLS; c++) for (let r = 0; r <= rows; r++) {
+    const d = el("span", "gdot"); d.style.left = (c * m.pitchX - GAP / 2 - 2) + "px"; d.style.top = (r * m.pitchY - GAP / 2 - 2) + "px"; dots.push(d);
+  }
+  wrap.append(...dots); $("canvas").prepend(wrap);
+}
+function hideGrid() { $("gridlines")?.remove(); }
 
-    li.append(check, remove);
+let preview = null; // Map id → {x,y,w,h} (끌고 있는 동안만)
+function rectOf(b) { return (preview && preview.get(b.id)) || b; }
+
+function applyLayout() {
+  const canvas = $("canvas");
+  const stack = stackMode();
+  canvas.classList.toggle("stack", stack);
+  $("empty").hidden = blocks.size > 0;
+  const { pitchX, pitchY } = metrics();
+  const list = [...blocks.values()].sort((a, b) => a.y - b.y || a.x - b.x);
+  let bottom = 0;
+  list.forEach((b, i) => {
+    const v = views.get(b.id); if (!v) return;
+    const r = rectOf(b);
+    bottom = Math.max(bottom, r.y + r.h);
+    v.el.style.order = String(i);
+    if (stack) {
+      v.el.style.height = (b.h * pitchY - GAP) + "px";
+      v.el.style.left = v.el.style.top = v.el.style.width = "";
+      return;
+    }
+    if (drag && drag.id === b.id && drag.free) {
+      const f = drag.free;
+      v.el.style.left = f.left + "px"; v.el.style.top = f.top + "px";
+      v.el.style.width = f.width + "px"; v.el.style.height = f.height + "px";
+      return;
+    }
+    v.el.style.left = r.x * pitchX + "px";
+    v.el.style.top = r.y * pitchY + "px";
+    v.el.style.width = (r.w * pitchX - GAP) + "px";
+    v.el.style.height = (r.h * pitchY - GAP) + "px";
+  });
+  if (!stack) canvas.style.height = Math.max(bottom + 4, 8) * pitchY + "px";
+  else canvas.style.height = "";
+}
+new ResizeObserver(() => { if (user) applyLayout(); }).observe($("canvas"));
+
+function persistLayout(map) {
+  for (const [id, r] of map) {
+    const b = blocks.get(id); if (!b) continue;
+    if (b.x === r.x && b.y === r.y && b.w === r.w && b.h === r.h) continue;
+    patchBlock(id, { x: r.x, y: r.y, w: r.w, h: r.h });
+  }
+}
+
+/* ───────── 끌기·크기 조절 ───────── */
+function startGesture(e, id, mode) {
+  if (stackMode() || (e.pointerType === "mouse" && e.button !== 0)) return;
+  const b = blocks.get(id), v = views.get(id); if (!b || !v) return;
+  e.preventDefault();
+  const m = metrics();
+  const pos = { left: b.x * m.pitchX, top: b.y * m.pitchY, width: b.w * m.pitchX - GAP, height: b.h * m.pitchY - GAP };
+  drag = { id, mode, start: { px: e.pageX, py: e.pageY, b: { x: b.x, y: b.y, w: b.w, h: b.h }, pos }, last: { x: e.clientX, y: e.clientY }, moved: false, free: null, raf: 0, target: e.currentTarget };
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  select(id);
+  const onMove = (ev) => { if (!drag) return; drag.last = { x: ev.clientX, y: ev.clientY }; stepGesture(); };
+  const onUp = () => finishGesture(true);
+  const onKey = (ev) => { if (ev.key === "Escape") finishGesture(false); };
+  drag.cleanup = () => {
+    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp); window.removeEventListener("keydown", onKey);
+  };
+  window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp); window.addEventListener("keydown", onKey);
+  drag.startScroll = window.scrollY;
+  const loop = () => { if (!drag) return; stepGesture(); drag.raf = requestAnimationFrame(loop); };
+  drag.raf = requestAnimationFrame(loop);
+}
+
+function stepGesture() {
+  const d = drag; const b = blocks.get(d.id); if (!b) return;
+  const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+  if (d.moved || Math.hypot(d.last.x - (d.start.px - window.scrollX), d.last.y - (d.start.py - d.startScroll)) > 4) {
+    if (!d.moved) {
+      d.moved = true;
+      document.body.classList.add("dragging"); showGrid();
+      views.get(d.id).el.classList.add("is-active");
+      $("ghost").hidden = false;
+    }
+  } else return;
+  // 화면 가장자리에서 자동 스크롤
+  if (d.last.y > window.innerHeight - 70) window.scrollBy(0, 18);
+  else if (d.last.y < bar + 50) window.scrollBy(0, -18);
+  const pageY = d.last.y + window.scrollY, pageX = d.last.x + window.scrollX;
+  const dx = pageX - d.start.px, dy = pageY - d.start.py;
+  const m = metrics();
+  const s = d.start;
+  let moved;
+  if (d.mode === "move") {
+    d.free = { left: s.pos.left + dx, top: s.pos.top + dy, width: s.pos.width, height: s.pos.height };
+    moved = { id: b.id, w: s.b.w, h: s.b.h, x: clamp(Math.round(d.free.left / m.pitchX), 0, COLS - s.b.w), y: Math.max(0, Math.round(d.free.top / m.pitchY)) };
+  } else {
+    const [mw, mh] = MIN[b.type];
+    const width = Math.max(m.pitchX * mw - GAP, s.pos.width + dx), height = Math.max(m.pitchY * mh - GAP, s.pos.height + dy);
+    d.free = { left: s.pos.left, top: s.pos.top, width: Math.min(width, m.W - s.pos.left), height };
+    moved = { id: b.id, x: s.b.x, y: s.b.y, w: clamp(Math.round((width + GAP) / m.pitchX), mw, COLS - s.b.x), h: Math.max(mh, Math.round((height + GAP) / m.pitchY)) };
+  }
+  preview = resolve([...blocks.values()], moved);
+  d.target_ = moved;
+  const g = $("ghost");
+  g.style.left = moved.x * m.pitchX + "px"; g.style.top = moved.y * m.pitchY + "px";
+  g.style.width = moved.w * m.pitchX - GAP + "px"; g.style.height = moved.h * m.pitchY - GAP + "px";
+  applyLayout();
+}
+
+function finishGesture(commit) {
+  const d = drag; if (!d) return;
+  if (commit) stepGesture();
+  cancelAnimationFrame(d.raf); d.cleanup();
+  const result = preview;
+  const wasMoved = d.moved;
+  drag = null; preview = null;
+  document.body.classList.remove("dragging"); hideGrid();
+  $("ghost").hidden = true;
+  views.get(d.id)?.el.classList.remove("is-active");
+  if (commit && wasMoved && result) persistLayout(result);
+  applyLayout();
+}
+
+// 키보드: 선택한 블록을 한 칸씩 이동(방향키), 크기 조절(Shift+방향키)
+function nudge(dx, dy, resizing) {
+  const b = blocks.get(selectedId); if (!b) return;
+  const [mw, mh] = MIN[b.type];
+  const t = resizing
+    ? { id: b.id, x: b.x, y: b.y, w: clamp(b.w + dx, mw, COLS - b.x), h: Math.max(mh, b.h + dy) }
+    : { id: b.id, w: b.w, h: b.h, x: clamp(b.x + dx, 0, COLS - b.w), y: Math.max(0, b.y + dy) };
+  const result = resolve([...blocks.values()], t);
+  persistLayout(result); applyLayout();
+}
+function autoAlign() {
+  const result = compact([...blocks.values()]);
+  const before = new Map([...blocks].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
+  for (const [id, r] of result) { const o = before.get(id); if (o.x !== r.x || o.y !== r.y) patchBlock(id, { x: r.x, y: r.y }); }
+  applyLayout();
+}
+
+/* ───────── 선택 ───────── */
+function select(id) {
+  if (selectedId === id) return;
+  const old = views.get(selectedId);
+  selectedId = id;
+  if (old) { old.el.classList.remove("is-selected"); old.deselect && old.deselect(); }
+  const v = views.get(id);
+  if (v) { v.el.classList.add("is-selected"); v.selectIn && v.selectIn(); }
+}
+
+/* ───────── 삭제 ───────── */
+let deleting = null;
+function requestDelete(id) {
+  const b = blocks.get(id); if (!b) return;
+  const count = b.type === "todo" ? tasks.filter((t) => t.blockId === id).length : 0;
+  const filled = (b.type === "memo" && (b.text || "").trim()) || count > 0;
+  if (!filled) { removeBlock(id); return; }
+  deleting = id;
+  $("confirm-desc").textContent = b.type === "todo" ? `'${b.title || "할 일"}' 블록과 항목 ${count}개가 삭제됩니다. 되돌릴 수 없습니다.` : `'${b.title || "메모"}' 블록과 내용이 삭제됩니다. 되돌릴 수 없습니다.`;
+  $("confirm").showModal();
+}
+function removeBlock(id) {
+  tasks.filter((t) => t.blockId === id).forEach((t) => run(fs.deleteDoc(ref("tasks", t.id))));
+  run(fs.deleteDoc(ref("blocks", id)));
+  if (selectedId === id) selectedId = null;
+}
+$("confirm-cancel").addEventListener("click", () => { deleting = null; $("confirm").close(); });
+$("confirm-ok").addEventListener("click", () => { const id = deleting; deleting = null; $("confirm").close(); if (id) removeBlock(id); });
+
+/* ───────── 블록 공통 틀 ───────── */
+function frame(b, bodyBuilder) {
+  const root = el("div", "blk"); root.dataset.id = b.id;
+  root.addEventListener("pointerdown", () => select(b.id));
+  const card = el("div", "card");
+  const head = el("div", "card-header blk-head");
+  const grip = iconButton(ICON.grip, "이동", "btn btn-ghost btn-xs btn-icon-only grip");
+  const title = el("input", "blk-title"); title.type = "text"; title.maxLength = 80; title.placeholder = "제목 없음"; title.setAttribute("aria-label", NAME[b.type] + " 제목");
+  const slot = el("span");
+  const up = iconButton(ICON.up, "위로", "btn btn-ghost btn-xs btn-icon-only only-stack");
+  const dn = iconButton(ICON.down, "아래로", "btn btn-ghost btn-xs btn-icon-only only-stack");
+  const del = iconButton(ICON.trash, "삭제");
+  head.append(grip, title, slot, up, dn, del);
+  head.addEventListener("pointerdown", (e) => { if (e.target.closest("input, button:not(.grip)")) return; startGesture(e, b.id, "move"); });
+  del.addEventListener("click", () => requestDelete(b.id));
+  up.addEventListener("click", () => reorder(b.id, -1));
+  dn.addEventListener("click", () => reorder(b.id, 1));
+  const key = "t" + b.id;
+  title.addEventListener("input", () => { blocks.get(b.id).title = title.value; schedule(key, () => patchBlock(b.id, { title: title.value })); });
+  title.addEventListener("blur", () => flush(key));
+  title.addEventListener("keydown", (e) => { if (e.key === "Enter") title.blur(); });
+  const body = el("div", "card-content blk-body");
+  const parts = bodyBuilder(b, body, slot);
+  const handle = el("button", "resize"); handle.type = "button"; handle.setAttribute("aria-label", "크기 조절"); handle.append(svg(ICON.resize));
+  handle.addEventListener("pointerdown", (e) => startGesture(e, b.id, "resize"));
+  card.append(head, body); root.append(card, handle);
+  return {
+    el: root, title, ...parts,
+    update(nb) {
+      if (!hasPending(key) && title.value !== (nb.title || "")) title.value = nb.title || "";
+      parts.update && parts.update(nb);
+    }
+  };
+}
+// 모바일(한 줄 배치)에서는 끌기 대신 위/아래 버튼으로 순서를 바꾼다.
+function reorder(id, dir) {
+  const list = [...blocks.values()].sort((a, b) => a.y - b.y || a.x - b.x);
+  const i = list.findIndex((b) => b.id === id), j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  const a = list[i], c = list[j];
+  // 두 블록의 자리를 서로 바꾸고, 겹치는 블록은 아래로 밀어낸다.
+  const pa = { x: a.x, y: a.y }, pc = { x: c.x, y: c.y };
+  const swapped = list.map((b) => (b.id === a.id ? { ...b, ...pc } : b.id === c.id ? { ...b, ...pa } : b));
+  const moved = swapped.find((b) => b.id === a.id);
+  persistLayout(resolve(swapped, moved));
+  applyLayout();
+}
+
+/* ───────── 날짜 도구 ───────── */
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const taskSort = (a, b) => (a.done - b.done) || (a.due || "9999").localeCompare(b.due || "9999") || (a.order - b.order);
+
+/* ───────── 할 일 블록 ───────── */
+function buildTodo(b) {
+  let list, count, editing = false, dirty = false;
+  const v = frame(b, (blk, body, slot) => {
+    count = el("span", "badge badge-neutral-weak"); slot.append(count);
+    const form = el("form", "todo-form");
+    const text = el("input", "input grow"); text.placeholder = "할 일을 입력하십시오"; text.maxLength = 200; text.required = true; text.setAttribute("aria-label", "할 일");
+    const due = el("input", "input date"); due.type = "date"; due.setAttribute("aria-label", "마감일");
+    const add = el("button", "btn btn-neutral-solid btn-m", "추가"); add.type = "submit";
+    form.append(text, due, add);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = text.value.trim(); if (!t) return;
+      run(fs.setDoc(fs.doc(col("tasks")), { blockId: blk.id, text: t, due: due.value || "", done: false, order: Date.now() }));
+      text.value = ""; text.focus();
+    });
+    list = el("ul", "todo-list pds-t-body2");
+    body.append(form, list);
+    return { focusFirst: () => text.focus() };
+  });
+  function row(t) {
+    const li = el("li");
+    const chk = el("button", "check pds-selection pds-selection-md"); chk.type = "button";
+    chk.setAttribute("role", "checkbox"); chk.setAttribute("aria-checked", String(t.done)); chk.setAttribute("aria-label", t.text);
+    const mark = el("span", "pds-checkmark pds-mark-md pds-mark-brand" + (t.done ? " is-selected" : ""));
+    if (t.done) mark.append(svg(ICON.check));
+    chk.append(mark);
+    chk.addEventListener("click", () => run(fs.updateDoc(ref("tasks", t.id), { done: !t.done })));
+    // 글자를 누르면 수정할 수 있다.
+    const label = el("button", "todo-text pds-t-body2" + (t.done ? " done" : ""), t.text);
+    label.type = "button"; label.title = "눌러서 수정";
+    label.style.cssText = "border:0;background:transparent;padding:0;font:inherit;cursor:text;";
+    label.addEventListener("click", () => {
+      editing = true;
+      const input = el("input", "input todo-edit"); input.value = t.text; input.maxLength = 200; input.setAttribute("aria-label", "할 일 수정");
+      label.replaceWith(input); input.focus(); input.select();
+      let done = false;
+      const finish = (save) => {
+        if (done) return; done = true; editing = false;
+        const nv = input.value.trim();
+        if (save && nv && nv !== t.text) run(fs.updateDoc(ref("tasks", t.id), { text: nv }));
+        v.refreshTasks(true);
+      };
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
+      input.addEventListener("blur", () => finish(true));
+    });
+    li.append(chk, label);
+    if (t.due) {
+      const today = todayStr();
+      const tone = !t.done && t.due < today ? "critical" : t.due === today ? "informative" : "neutral";
+      li.append(el("span", `badge badge-${tone}-weak`, t.due.slice(5).replace("-", "/")));
+    }
+    const del = iconButton(ICON.trash, "항목 삭제");
+    del.addEventListener("click", () => run(fs.deleteDoc(ref("tasks", t.id))));
+    li.append(del);
     return li;
   }
-
-  authSdk.onAuthStateChanged(auth, (current) => {
-    user = current;
-    if (stop) { stop(); stop = null; }
-    showError(null);
-    $("list").replaceChildren();
-    $("login").hidden = Boolean(user);
-    $("logout").hidden = $("who").hidden = !user;
-    $("tasks-card").hidden = true;
-    $("email").textContent = user ? user.email : "";
-    $("form").reset();
-    status("s-login", user ? "ok" : "wait", user ? "완료" : "대기");
-    status("s-data", "wait", user ? "확인 중" : "대기");
-    if (!user) return;
-
-    stop = db_.onSnapshot(tasks(), { includeMetadataChanges: true }, (snap) => {
-      $("tasks-card").hidden = false;
-      render(snap.docs);
-      if (snap.metadata.hasPendingWrites) status("s-data", "wait", "저장 대기");
-      else if (snap.metadata.fromCache) status("s-data", "wait", "서버 연결 대기");
-      else status("s-data", "ok", "서버와 일치");
-    }, (error) => {
-      status("s-data", "bad", "실패");
-      showError(error);
-    });
-  });
-
-  $("login").onclick = () => {
-    showError(null);
-    const provider = new authSdk.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    run(authSdk.signInWithPopup(auth, provider));
+  v.refreshTasks = (force) => {
+    if (editing && !force) { dirty = true; return; }
+    dirty = false;
+    const mine = tasks.filter((t) => t.blockId === b.id).sort(taskSort);
+    count.textContent = `남은 ${mine.filter((t) => !t.done).length} / 전체 ${mine.length}`;
+    if (!mine.length) { const p = el("li", "todo-empty pds-t-body3", "등록된 할 일이 없습니다."); list.replaceChildren(p); return; }
+    list.replaceChildren(...mine.map(row));
   };
-  $("logout").onclick = () => run(authSdk.signOut(auth));
-  $("form").onsubmit = (event) => {
-    event.preventDefault();
-    const text = $("text").value.trim();
-    if (!text) return;
-    showError(null);
-    run(db_.addDoc(tasks(), { text, due: $("due").value, done: false, createdAt: db_.serverTimestamp() }));
-    event.target.reset();
+  return v;
+}
+
+/* ───────── 메모 블록 ───────── */
+function buildMemo(b) {
+  let ta;
+  const v = frame(b, (blk, body) => {
+    ta = el("textarea", "input input-area memo-text"); ta.placeholder = "메모를 입력하십시오"; ta.setAttribute("aria-label", "메모 내용");
+    const key = "m" + blk.id;
+    ta.addEventListener("input", () => { blocks.get(blk.id).text = ta.value; schedule(key, () => patchBlock(blk.id, { text: ta.value })); });
+    ta.addEventListener("blur", () => flush(key));
+    body.append(ta);
+    return { focusFirst: () => ta.focus(), update(nb) { if (!hasPending("m" + blk.id) && ta.value !== (nb.text || "")) ta.value = nb.text || ""; } };
+  });
+  return v;
+}
+
+/* ───────── 달력 블록 ───────── */
+function buildCalendar(b) {
+  const now = new Date();
+  let year = now.getFullYear(), month = now.getMonth(), sel = todayStr();
+  let label, grid, info;
+  const v = frame(b, (blk, body) => {
+    const nav = el("div", "cal-nav");
+    const prev = iconButton(ICON.prev, "이전 달", "btn btn-ghost btn-s btn-icon-only");
+    const next = iconButton(ICON.next, "다음 달", "btn btn-ghost btn-s btn-icon-only");
+    label = el("span", "pds-t-sub2 cal-label");
+    const today = el("button", "btn btn-neutral-outline btn-s", "오늘"); today.type = "button";
+    nav.append(prev, label, next, today);
+    grid = el("div", "cal-grid pds-t-body3");
+    info = el("div", "pds-t-body3");
+    body.append(nav, grid, info);
+    const go = (dm) => { month += dm; if (month < 0) { month = 11; year--; } if (month > 11) { month = 0; year++; } render(); };
+    prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+    today.addEventListener("click", () => { const n = new Date(); year = n.getFullYear(); month = n.getMonth(); sel = todayStr(); render(); });
+    return {};
+  });
+  function render() {
+    label.textContent = `${year}년 ${month + 1}월`;
+    const due = new Map();
+    tasks.filter((t) => t.due && !t.done).forEach((t) => { (due.get(t.due) || due.set(t.due, []).get(t.due)).push(t); });
+    const first = new Date(year, month, 1);
+    const start = new Date(year, month, 1 - first.getDay());
+    const cells = [];
+    ["일", "월", "화", "수", "목", "금", "토"].forEach((d) => cells.push(el("span", "cal-dow", d)));
+    const tstr = todayStr();
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const s = ymd(d);
+      const btn = el("button", "cal-day" + (d.getMonth() !== month ? " out" : "") + (d.getDay() === 0 ? " sun" : "") + (s === tstr ? " today" : "") + (s === sel ? " sel" : ""));
+      btn.type = "button"; btn.dataset.date = s;
+      btn.append(el("span", "", String(d.getDate())), el("span", "cal-dot" + (due.has(s) ? "" : " none")));
+      btn.setAttribute("aria-label", `${d.getMonth() + 1}월 ${d.getDate()}일${due.has(s) ? `, 할 일 ${due.get(s).length}건` : ""}`);
+      btn.addEventListener("click", () => { sel = s; render(); });
+      cells.push(btn);
+    }
+    grid.replaceChildren(...cells);
+    const items = due.get(sel) || [];
+    const d = new Date(sel + "T00:00:00");
+    const head = el("p", "pds-t-sub2", `${d.getMonth() + 1}월 ${d.getDate()}일 · 마감 할 일 ${items.length}건`); head.style.margin = "0";
+    const ul = el("ul", "cal-list");
+    items.slice(0, 5).forEach((t) => ul.append(el("li", "", t.text)));
+    if (items.length > 5) ul.append(el("li", "", `외 ${items.length - 5}건`));
+    info.replaceChildren(head, ul);
+  }
+  v.refreshTasks = render;
+  render();
+  return v;
+}
+
+/* ───────── 도형 블록 ───────── */
+function buildShape(b) {
+  const root = el("div", "blk"); root.dataset.id = b.id;
+  root.addEventListener("pointerdown", () => select(b.id));
+  const body = el("div", "shape-body rect t-brand");
+  const dia = svg('<svg class="dia" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,2 98,50 50,98 2,50"/></svg>');
+  const text = el("div", "shape-label pds-t-body2");
+  body.append(dia, text);
+  body.addEventListener("pointerdown", (e) => { if (e.target.closest("input, button")) return; startGesture(e, b.id, "move"); });
+  const handle = el("button", "resize"); handle.type = "button"; handle.setAttribute("aria-label", "크기 조절"); handle.append(svg(ICON.resize));
+  handle.addEventListener("pointerdown", (e) => startGesture(e, b.id, "resize"));
+  // 선택했을 때만 나타나는 설정 패널
+  const tools = el("div", "popover shape-tools"); tools.hidden = true;
+  tools.addEventListener("pointerdown", (e) => e.stopPropagation());
+  const seg = el("div", "segmented segmented-sm"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "모양");
+  SHAPES.forEach(([k, name]) => { const s = el("button", "segmented-item", name); s.type = "button"; s.dataset.kind = k; s.addEventListener("click", () => { patchBlock(b.id, { kind: k }); paint(); }); seg.append(s); });
+  const tones = el("div", "tone-row"); tones.setAttribute("role", "group"); tones.setAttribute("aria-label", "색");
+  TONES.forEach(([k, name]) => { const t = el("button", `tone t-${k}`); t.type = "button"; t.dataset.tone = k; t.setAttribute("aria-label", name); t.addEventListener("click", () => { patchBlock(b.id, { tone: k }); paint(); }); tones.append(t); });
+  const label = el("input", "input"); label.placeholder = "도형 안에 넣을 글자"; label.maxLength = 60; label.setAttribute("aria-label", "도형 안의 글자");
+  const key = "s" + b.id;
+  label.addEventListener("input", () => { blocks.get(b.id).label = label.value; paint(); schedule(key, () => patchBlock(b.id, { label: label.value })); });
+  label.addEventListener("blur", () => flush(key));
+  const del = el("button", "btn btn-neutral-outline btn-s", "삭제"); del.type = "button"; del.addEventListener("click", () => requestDelete(b.id));
+  const actions = el("div", "tools-actions"); actions.append(del);
+  tools.append(seg, tones, label, actions);
+  root.append(body, handle, tools);
+  function paint() {
+    const cur = blocks.get(b.id) || b;
+    body.className = `shape-body ${cur.kind || "rect"} t-${cur.tone || "brand"}`;
+    text.textContent = cur.label || "";
+    seg.querySelectorAll("button").forEach((s) => s.classList.toggle("is-selected", s.dataset.kind === (cur.kind || "rect")));
+    tones.querySelectorAll("button").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tone === (cur.tone || "brand"))));
+  }
+  return {
+    el: root,
+    update(nb) { paint(); if (!hasPending(key) && label.value !== (nb.label || "")) label.value = nb.label || ""; },
+    selectIn() { tools.hidden = false; },
+    deselect() { tools.hidden = true; },
+    focusFirst() { label.focus(); }
   };
 }
 
-main().catch(showError);
+const BUILD = { todo: buildTodo, memo: buildMemo, calendar: buildCalendar, shape: buildShape };
+
+/* ───────── 동기화 ───────── */
+function normalize(id, d) {
+  const type = BUILD[d.type] ? d.type : null; if (!type) return null;
+  const [dw, dh] = DEF[type], [mw, mh] = MIN[type];
+  const num = (v, f) => (Number.isFinite(v) ? v : f);
+  const w = clamp(Math.round(num(d.w, dw)), mw, COLS);
+  return { id, type, w, h: Math.max(mh, Math.round(num(d.h, dh))), x: clamp(Math.round(num(d.x, 0)), 0, COLS - w), y: Math.max(0, Math.round(num(d.y, 0))),
+    title: d.title || "", text: d.text || "", kind: d.kind || "rect", tone: d.tone || "brand", label: d.label || "" };
+}
+
+function onBlocks(snap) {
+  const seen = new Set();
+  snap.docs.forEach((d) => {
+    const b = normalize(d.id, d.data()); if (!b) return;
+    seen.add(b.id);
+    const local = blocks.get(b.id);
+    if (local && drag && drag.id === b.id) return; // 끌고 있는 블록은 건드리지 않는다.
+    blocks.set(b.id, b);
+    let v = views.get(b.id);
+    if (!v) { v = BUILD[b.type](b); views.set(b.id, v); $("canvas").append(v.el); v.refreshTasks && v.refreshTasks(); }
+    v.update(b);
+  });
+  for (const id of [...blocks.keys()]) {
+    if (!seen.has(id) && !(drag && drag.id === id)) {
+      blocks.delete(id); views.get(id)?.el.remove(); views.delete(id);
+      if (selectedId === id) selectedId = null;
+    }
+  }
+  applyLayout();
+  if (pendingFocus && views.has(pendingFocus)) {
+    const id = pendingFocus; pendingFocus = null;
+    select(id); views.get(id).focusFirst && views.get(id).focusFirst();
+    views.get(id).el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+}
+function onTasks(snap) {
+  tasks = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.blockId);
+  views.forEach((v) => v.refreshTasks && v.refreshTasks());
+  if (!$("search-panel").hidden) runSearch();
+}
+
+function createBlock(type) {
+  const [w, h] = DEF[type];
+  const { x, y } = findFree(w, h);
+  const r = fs.doc(col("blocks"));
+  pendingFocus = r.id;
+  run(fs.setDoc(r, { type, x, y, w, h, title: type === "shape" ? "" : NAME[type], text: "", kind: "rect", tone: "brand", label: "", created: Date.now() }));
+}
+document.querySelectorAll("[data-create]").forEach((b) => b.addEventListener("click", () => { createBlock(b.dataset.create); closeMenus(); }));
+$("autoalign").addEventListener("click", () => { autoAlign(); closeMenus(); });
+
+/* ───────── 검색 ───────── */
+function closeSearch() { $("search-panel").hidden = true; }
+function highlight(node, text, q) {
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) { node.textContent = text; return; }
+  node.append(document.createTextNode(text.slice(0, i)), (() => { const m = el("mark"); m.textContent = text.slice(i, i + q.length); return m; })(), document.createTextNode(text.slice(i + q.length)));
+}
+function snippet(text, q) {
+  const flat = text.replace(/\s+/g, " ");
+  const i = flat.toLowerCase().indexOf(q.toLowerCase());
+  const s = Math.max(0, i - 20);
+  return (s > 0 ? "…" : "") + flat.slice(s, s + 80) + (s + 80 < flat.length ? "…" : "");
+}
+function search(q) {
+  const lc = q.toLowerCase(), out = [];
+  const title = (id) => blocks.get(id)?.title || NAME[blocks.get(id)?.type] || "";
+  blocks.forEach((b) => {
+    if (b.title && b.title.toLowerCase().includes(lc)) out.push({ kind: NAME[b.type], text: b.title, sub: "", blockId: b.id });
+    if (b.type === "memo" && b.text && b.text.toLowerCase().includes(lc)) out.push({ kind: "메모", text: snippet(b.text, q), sub: title(b.id), blockId: b.id });
+    if (b.type === "shape" && b.label && b.label.toLowerCase().includes(lc)) out.push({ kind: "도형", text: b.label, sub: "", blockId: b.id });
+  });
+  tasks.forEach((t) => {
+    if (!blocks.has(t.blockId)) return;
+    if ((t.text || "").toLowerCase().includes(lc) || (t.due || "").includes(q)) out.push({ kind: t.done ? "완료" : "할 일", text: t.text, sub: `${title(t.blockId)}${t.due ? " · 마감 " + t.due : ""}`, blockId: t.blockId });
+  });
+  return out.slice(0, 40);
+}
+let hits = [], active = -1;
+function runSearch() {
+  const q = $("search").value.trim();
+  const panel = $("search-panel");
+  if (!q) { closeSearch(); return; }
+  hits = search(q); active = hits.length ? 0 : -1;
+  if (!hits.length) { const p = el("p", "search-empty pds-t-body3", "검색 결과가 없습니다."); panel.replaceChildren(p); panel.hidden = false; return; }
+  panel.replaceChildren(...hits.map((h, i) => {
+    const b = el("button", "result"); b.type = "button"; b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(i === active)); b.dataset.i = i;
+    const badge = el("span", "badge badge-neutral-weak", h.kind);
+    const wrap = el("span", "result-text"); const main = el("span", "pds-t-body2"); highlight(main, h.text, q);
+    wrap.append(main); if (h.sub) wrap.append(el("span", "result-sub pds-t-body3", h.sub));
+    b.append(badge, wrap);
+    b.addEventListener("click", () => openHit(h));
+    return b;
+  }));
+  panel.hidden = false;
+}
+function setActive(i) {
+  if (!hits.length) return;
+  active = (i + hits.length) % hits.length;
+  $("search-panel").querySelectorAll(".result").forEach((r, n) => { r.setAttribute("aria-selected", String(n === active)); if (n === active) r.scrollIntoView({ block: "nearest" }); });
+}
+function openHit(h) {
+  closeSearch();
+  const v = views.get(h.blockId); if (!v) return;
+  select(h.blockId);
+  v.el.scrollIntoView({ block: "center", behavior: "smooth" });
+  v.el.classList.add("flash"); setTimeout(() => v.el.classList.remove("flash"), 1600);
+}
+$("search").addEventListener("input", runSearch);
+$("search").addEventListener("focus", () => { if ($("search").value.trim()) runSearch(); closeMenus(); });
+$("search-form").addEventListener("submit", (e) => { e.preventDefault(); if (hits[active]) openHit(hits[active]); });
+$("search").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+  else if (e.key === "Escape") { closeSearch(); $("search").blur(); }
+});
+
+/* ───────── 키보드 단축키 ───────── */
+document.addEventListener("keydown", (e) => {
+  const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+  if (e.key === "Escape") { closeMenus(); if (!typing) select(null); return; }
+  if (!user || typing || e.target.closest("dialog")) return;
+  if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("search").focus(); return; }
+  if (!selectedId || e.target.closest("button")) return;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (arrows[e.key] && !stackMode()) { e.preventDefault(); nudge(...arrows[e.key], e.shiftKey); }
+  else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); requestDelete(selectedId); }
+});
+
+/* ───────── 로그인·로그아웃 ───────── */
+function showApp(on) {
+  $("boot").hidden = true;
+  $("login-screen").hidden = on;
+  $("app").hidden = !on;
+}
+function clearData() {
+  timers.forEach((e) => clearTimeout(e.t)); timers.clear();
+  unsubBlocks && unsubBlocks(); unsubTasks && unsubTasks(); unsubBlocks = unsubTasks = null;
+  views.forEach((v) => v.el.remove()); views.clear(); blocks.clear(); tasks = [];
+  selectedId = null; pendingFocus = null; drag = null; preview = null;
+  $("search").value = ""; closeSearch(); closeMenus(); banner("");
+}
+function signedIn(u) {
+  user = u; clearData();
+  if (!u) { showApp(false); return; }
+  showApp(true);
+  $("account").textContent = u.email || u.displayName || "";
+  unsubBlocks = fs.onSnapshot(col("blocks"), onBlocks, (e) => banner(errText(e)));
+  unsubTasks = fs.onSnapshot(col("tasks"), onTasks, (e) => banner(errText(e)));
+  applyLayout();
+}
+async function signIn() {
+  loginError(""); if (user) flushAll();
+  try {
+    const provider = new authSdk.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await authSdk.signInWithPopup(auth, provider);
+  } catch (e) { loginError(errText(e)); banner(errText(e)); }
+}
+$("login").addEventListener("click", signIn);
+$("switch-account").addEventListener("click", async () => { closeMenus(); await signIn(); });
+$("logout").addEventListener("click", async () => { closeMenus(); flushAll(); try { await authSdk.signOut(auth); } catch (e) { banner(errText(e)); } });
+
+async function main() {
+  const configured = Object.values(firebaseConfig).every(Boolean);
+  let appSdk;
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${VERSION}`;
+    [appSdk, authSdk, fs] = await Promise.all([
+      import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`), import(`${base}/firebase-firestore.js`)
+    ]);
+  } catch (e) {
+    showApp(false);
+    loginError("Firebase 프로그램을 불러오지 못했습니다. 회사 네트워크에서 차단되었을 수 있습니다.");
+    $("login").disabled = true;
+    return;
+  }
+  if (!configured) { showApp(false); loginError("Firebase 설정값이 비어 있습니다."); return; }
+  const app = appSdk.initializeApp(firebaseConfig);
+  auth = authSdk.getAuth(app);
+  // 여러 사람이 같은 PC를 쓸 수 있으므로 데이터를 기기에 저장해 두지 않는다(기본 메모리 캐시).
+  db = fs.getFirestore(app);
+  authSdk.onAuthStateChanged(auth, signedIn, (e) => { showApp(false); loginError(errText(e)); });
+}
+main();
 </script>
 </body>
 </html>
