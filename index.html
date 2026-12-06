@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>업무노트 - 연결 테스트</title>
+<link rel="stylesheet" href="https://pds.pulmuone.com/api/engine/common.css">
+<link rel="stylesheet" href="https://pds.pulmuone.com/api/engine/themes/lime.css">
+<style>
+  body { margin: 0; background: var(--pds-bg-layer-basement); color: var(--pds-fg-neutral); }
+  main { display: flex; flex-direction: column; gap: var(--pds-sp-24); padding: var(--pds-sp-24) var(--pds-sp-16); margin: 0 auto; }
+  [hidden] { display: none !important; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li, .line { display: flex; align-items: center; justify-content: space-between; gap: var(--pds-sp-08); padding: var(--pds-sp-04) 0; }
+  form { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
+  form .grow { flex: 1 1 var(--pds-sp-96); width: auto; }
+  form .date { width: auto; }
+  .item { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .done { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
+  .uid { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="pds-container">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="pds-t-h3">업무노트</h1>
+      <p class="card-description">PC와 스마트폰에서 접속, 로그인, 동기화가 되는지 확인해요.</p>
+    </div>
+    <div class="card-content">
+      <div class="callout callout-caution" role="status">
+        <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
+        <p class="callout-body"><span class="callout-title">주의</span>&nbsp;&nbsp;보안 확인 전에는 회사 자료 말고 예시 내용만 넣으세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">연결 상태</h2></div>
+    <div class="card-content">
+      <ul class="pds-t-body2">
+        <li>화면 열기<span class="badge badge-positive-weak">정상</span></li>
+        <li>Firebase 프로그램 받기<span id="s-sdk" class="badge badge-neutral-weak">확인 중</span></li>
+        <li>로그인 서버<span id="s-authnet" class="badge badge-neutral-weak">확인 중</span></li>
+        <li>데이터 서버<span id="s-dbnet" class="badge badge-neutral-weak">확인 중</span></li>
+        <li>Firebase 설정<span id="s-config" class="badge badge-neutral-weak">확인 중</span></li>
+        <li>로그인<span id="s-login" class="badge badge-neutral-weak">대기</span></li>
+        <li>데이터 읽기·저장<span id="s-data" class="badge badge-neutral-weak">대기</span></li>
+      </ul>
+    </div>
+    <div class="card-content">
+      <p id="message" class="pds-t-body3" role="alert"></p>
+      <p id="uid-box" class="pds-t-body3 uid" hidden>내 UID: <strong id="uid"></strong></p>
+    </div>
+    <div class="card-footer">
+      <button id="login" type="button" class="btn btn-brand-solid btn-l" hidden>Google로 로그인</button>
+      <button id="copy" type="button" class="btn btn-neutral-weak btn-s" hidden>UID 복사</button>
+      <button id="logout" type="button" class="btn btn-neutral-outline btn-s" hidden>로그아웃</button>
+    </div>
+  </div>
+
+  <div id="tasks-card" class="card" hidden>
+    <div class="card-header">
+      <h2 class="card-title">할 일 동기화 테스트</h2>
+      <p class="card-description">PC에서 추가한 항목이 폰에도 보이면 성공이에요.</p>
+    </div>
+    <div class="card-content">
+      <form id="form">
+        <input id="text" class="input grow" placeholder="예시 할 일" maxlength="200" aria-label="할 일" required>
+        <input id="due" class="input date" type="date" aria-label="마감일">
+        <button type="submit" class="btn btn-neutral-solid btn-m">추가</button>
+      </form>
+    </div>
+    <div class="card-content"><ul id="list" class="pds-t-body2"></ul></div>
+  </div>
+</main>
+
+<script type="module">
+// ▼ Firebase 콘솔에서 복사한 값으로 아래 중괄호 부분을 바꾸세요.
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+// ▲
+
+const VERSION = "13.4.0";
+const $ = (id) => document.getElementById(id);
+const TONE = { ok: "positive", bad: "critical", wait: "neutral" };
+
+function status(id, tone, label) {
+  const el = $(id);
+  el.className = `badge badge-${TONE[tone]}-weak`;
+  el.textContent = label;
+}
+
+const HELP = {
+  "auth/unauthorized-domain": "Firebase 콘솔의 Authentication > 설정 > 승인된 도메인에 이 사이트 주소를 추가하세요.",
+  "auth/operation-not-allowed": "Authentication > 로그인 방법에서 Google을 사용 설정하세요.",
+  "auth/popup-blocked": "브라우저의 팝업 차단을 해제하고 다시 눌러 주세요.",
+  "auth/popup-closed-by-user": "로그인 창이 닫혔어요. 다시 눌러 주세요.",
+  "auth/network-request-failed": "네트워크에서 로그인 서버 접속이 막힌 것 같아요.",
+  "permission-denied": "보안 규칙에서 거부됐어요. 규칙의 UID가 아래 UID와 같은지 확인하고 게시하세요."
+};
+
+function showError(error) {
+  $("message").textContent = error ? (HELP[error.code] || `오류: ${error.code || error.message}`) : "";
+}
+
+// 서버까지 통신이 되는지 대략 확인한다. 최종 확인은 로그인과 저장이다.
+async function reach(id, url) {
+  try {
+    await fetch(url, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(8000) });
+    status(id, "ok", "응답 있음");
+  } catch {
+    status(id, "bad", "응답 없음");
+  }
+}
+
+async function main() {
+  reach("s-authnet", "https://identitytoolkit.googleapis.com/");
+  reach("s-dbnet", "https://firestore.googleapis.com/");
+
+  const configured = Object.values(firebaseConfig).every(Boolean);
+  status("s-config", configured ? "ok" : "wait", configured ? "입력됨" : "입력 전");
+
+  let appSdk, authSdk, db_;
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${VERSION}`;
+    [appSdk, authSdk, db_] = await Promise.all([
+      import(`${base}/firebase-app.js`),
+      import(`${base}/firebase-auth.js`),
+      import(`${base}/firebase-firestore.js`)
+    ]);
+    status("s-sdk", "ok", "정상");
+  } catch (error) {
+    status("s-sdk", "bad", "실패");
+    showError(error);
+    return;
+  }
+  if (!configured) return;
+
+  const app = appSdk.initializeApp(firebaseConfig);
+  const auth = authSdk.getAuth(app);
+  const db = db_.initializeFirestore(app, {
+    localCache: db_.persistentLocalCache({ tabManager: db_.persistentMultipleTabManager() })
+  });
+
+  let user = null;
+  let stop = null;
+  const tasks = () => db_.collection(db, "users", user.uid, "tasks");
+  const taskDoc = (id) => db_.doc(db, "users", user.uid, "tasks", id);
+  const run = (promise) => promise.catch(showError);
+
+  function render(docs) {
+    const rows = docs.map((d) => ({ id: d.id, ...d.data() }));
+    rows.sort((a, b) => (a.done - b.done) || (a.due || "9999").localeCompare(b.due || "9999"));
+    $("list").replaceChildren(...rows.map(row));
+  }
+
+  function row(task) {
+    const li = document.createElement("li");
+
+    const check = document.createElement("button");
+    check.type = "button";
+    check.className = "pds-selection pds-selection-md pds-t-body2 item";
+    check.setAttribute("role", "checkbox");
+    check.setAttribute("aria-checked", String(task.done));
+    const mark = document.createElement("span");
+    mark.className = "pds-checkmark pds-mark-md pds-mark-brand" + (task.done ? " is-selected" : "");
+    if (task.done) {
+      mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+    }
+    const label = document.createElement("span");
+    label.className = task.done ? "item done" : "item";
+    label.textContent = task.due ? `${task.text} (${task.due.slice(5).replace("-", "/")})` : task.text;
+    check.append(mark, label);
+    check.onclick = () => run(db_.updateDoc(taskDoc(task.id), { done: !task.done }));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn-ghost btn-s";
+    remove.textContent = "삭제";
+    remove.onclick = () => {
+      if (confirm("이 항목을 삭제할까요?")) run(db_.deleteDoc(taskDoc(task.id)));
+    };
+
+    li.append(check, remove);
+    return li;
+  }
+
+  authSdk.onAuthStateChanged(auth, (current) => {
+    user = current;
+    if (stop) { stop(); stop = null; }
+    showError(null);
+    $("list").replaceChildren();
+    $("login").hidden = Boolean(user);
+    $("logout").hidden = $("copy").hidden = $("uid-box").hidden = !user;
+    $("tasks-card").hidden = true;
+    $("uid").textContent = user ? user.uid : "";
+    status("s-login", user ? "ok" : "wait", user ? "완료" : "대기");
+    status("s-data", "wait", user ? "확인 중" : "대기");
+    if (!user) return;
+
+    stop = db_.onSnapshot(tasks(), { includeMetadataChanges: true }, (snap) => {
+      $("tasks-card").hidden = false;
+      render(snap.docs);
+      if (snap.metadata.hasPendingWrites) status("s-data", "wait", "저장 대기");
+      else if (snap.metadata.fromCache) status("s-data", "wait", "기기 임시 저장본");
+      else status("s-data", "ok", "서버와 일치");
+    }, (error) => {
+      status("s-data", "bad", "실패");
+      showError(error);
+    });
+  });
+
+  $("login").onclick = () => {
+    showError(null);
+    run(authSdk.signInWithPopup(auth, new authSdk.GoogleAuthProvider()));
+  };
+  $("logout").onclick = () => run(authSdk.signOut(auth));
+  $("copy").onclick = () => run(
+    navigator.clipboard.writeText(user.uid).then(() => { $("message").textContent = "UID를 복사했어요."; })
+  );
+
+  $("form").onsubmit = (event) => {
+    event.preventDefault();
+    const text = $("text").value.trim();
+    if (!text) return;
+    showError(null);
+    run(db_.addDoc(tasks(), { text, due: $("due").value, done: false, createdAt: db_.serverTimestamp() }));
+    event.target.reset();
+  };
+}
+
+main().catch(showError);
+</script>
+</body>
+</html>
