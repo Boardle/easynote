@@ -1,6 +1,6 @@
 {
-  "name": "업무노트",
-  "short_name": "업무노트",
+  "name": "EasyNote",
+  "short_name": "EasyNote",
   "description": "일정, 할 일, 메모를 한곳에서 관리합니다.",
   "lang": "ko",
   "start_url": "./",
