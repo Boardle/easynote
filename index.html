@@ -70,7 +70,13 @@
   #banner { margin: var(--pds-sp-16) var(--pds-sp-16) 0; }
 
   /* ── 격자 캔버스 ── */
-  #stage { box-sizing: border-box; max-width: 1600px; margin: 0 auto; padding: var(--pds-sp-16) var(--pds-sp-16) var(--pds-sp-96); }
+  .shell { display: flex; align-items: flex-start; }
+  #stage { flex: 1 1 0; min-width: 0; box-sizing: border-box; max-width: 1600px; margin: 0 auto; padding: var(--pds-sp-16) var(--pds-sp-16) var(--pds-sp-96); min-height: calc(100vh - var(--top, 0px)); }
+  .page-head { margin-bottom: var(--pds-sp-12); }
+  .page-title { width: 100%; box-sizing: border-box; height: var(--pds-sp-40); padding: 0 var(--pds-sp-08); border: 1px solid transparent; border-radius: var(--pds-r-08); background: transparent; color: var(--pds-fg-neutral); font: inherit; }
+  .page-title:hover { border-color: var(--pds-stroke-neutral-weak); }
+  .page-title:focus { outline: none; border-color: var(--pds-stroke-brand); background: var(--pds-bg-input); }
+  .page-title::placeholder { color: var(--pds-fg-placeholder); }
   #canvas { position: relative; width: 100%; min-height: 50vh; }
   body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   #gridlines { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -139,19 +145,20 @@
   .todo-add { display: block; height: auto; min-height: var(--pds-sp-40); padding-top: var(--pds-sp-08); padding-bottom: var(--pds-sp-08); box-sizing: border-box; cursor: text; }
   .todo-add[data-empty="1"]::before { left: var(--pds-sp-12); top: var(--pds-sp-08); max-width: calc(100% - var(--pds-sp-24)); }
   .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .todo-item { display: flex; align-items: flex-start; gap: var(--pds-sp-04); margin-left: calc(var(--pds-sp-24) * var(--d, 0)); padding: var(--pds-sp-04) 0 var(--pds-sp-04) var(--pds-sp-04); border-left: 3px solid transparent; }
-  .todo-item.has-c { border-left-color: var(--ic); }
-  .todo-item .check { margin-top: var(--pds-sp-04); }
+  .todo-item { position: relative; display: flex; align-items: flex-start; gap: var(--pds-sp-04); margin-left: calc(var(--pds-sp-24) * var(--d, 0)); padding: 0; }
+  .todo-item.has-c::before { content: ""; position: absolute; left: calc(var(--pds-sp-08) * -1); top: var(--pds-sp-04); bottom: var(--pds-sp-04); width: 3px; border-radius: var(--pds-r-half); background: var(--ic); }
+  .ctl, .acts { flex: none; display: flex; align-items: center; height: var(--pds-sp-32); height: calc(1lh + var(--pds-sp-08)); }
+  .todo-item .check { margin: 0; }
+  .todo-item.is-dragging { opacity: 0.4; }
+  .todo-grip { cursor: grab; touch-action: none; }
+  @media (hover: hover) { .todo-item:not(:hover):not(:focus-within) .acts { opacity: 0; } }
   .todo-item.has-c .pds-checkmark { border-color: var(--ic); }
   .todo-item.has-c .pds-checkmark.is-selected { background: var(--ic); border-color: var(--ic); }
-  .fold, .fold-sp { flex: none; width: var(--pds-sp-24); height: var(--pds-sp-24); margin-top: var(--pds-sp-04); }
   .todo-text { flex: 1; min-width: 0; padding: var(--pds-sp-04) var(--pds-sp-04); border-radius: var(--pds-r-04); cursor: text; text-align: left; }
   .todo-text:focus { outline: 2px solid var(--pds-stroke-brand); outline-offset: 0; }
   .todo-text[data-empty="1"]::before { left: var(--pds-sp-04); top: var(--pds-sp-04); }
   .todo-item.is-done .todo-text { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
-  .todo-item > .badge, .todo-item > .badge-btn { flex: none; margin-top: var(--pds-sp-08); }
   .badge-btn { border: 0; cursor: pointer; }
-  .todo-item > .btn { flex: none; margin-top: var(--pds-sp-04); }
   .todo-empty { margin: 0; color: var(--pds-fg-neutral-subtle); }
   .check { display: inline-flex; align-items: center; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer; }
   .blk.has-bc > .card { box-shadow: inset 0 3px 0 var(--bc); }
@@ -260,8 +267,8 @@
   #ev-del { margin-right: auto; }
 
   /* 완료 보관함 */
-  #archive-dialog { width: min(560px, calc(100vw - 32px)); }
-  #archive-dialog .card-content { display: flex; flex-direction: column; gap: var(--pds-sp-12); max-height: min(70vh, 640px); overflow: auto; }
+  #archive-view { display: flex; flex-direction: column; gap: var(--pds-sp-12); max-width: 760px; margin: 0 auto; }
+  #archive-view h2 { margin: 0; }
   .arch-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pds-sp-04); }
   .arch-row { display: flex; align-items: center; gap: var(--pds-sp-08); padding: var(--pds-sp-08) var(--pds-sp-12); border-radius: var(--pds-r-08); background: var(--pds-bg-neutral-subtle); }
   .arch-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -281,7 +288,43 @@
   .cal-item.is-hol { background: transparent; border-left-color: transparent; padding-left: 0; }
   .cal-item.is-hol .what { color: var(--pds-fg-critical-contrast); }
   .cal-item.is-hol.minor .what { color: var(--pds-fg-neutral-subtle); }
-  .arch-tools { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
+
+  /* 왼쪽 노트 목록 */
+  #side { position: sticky; top: var(--top, 0px); flex: 0 0 248px; width: 248px; height: calc(100vh - var(--top, 0px)); overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--pds-sp-08); padding: var(--pds-sp-12); background: var(--pds-bg-layer-default); border-right: 1px solid var(--pds-stroke-neutral-weak); z-index: 30; }
+  .side-head { display: flex; align-items: center; gap: var(--pds-sp-04); }
+  .side-title { flex: 1; margin: 0; }
+  .side-tree { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+  .side-row { display: flex; align-items: center; gap: var(--pds-sp-04); border-radius: var(--pds-r-08); padding-right: var(--pds-sp-04); }
+  .side-row:hover { background: var(--pds-bg-neutral-weak); }
+  .side-row[aria-current="page"] { background: var(--pds-bg-brand-weak); }
+  .side-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--pds-sp-08); height: var(--pds-sp-32); padding: 0 var(--pds-sp-08); border: 0; border-radius: var(--pds-r-08); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+  .side-main .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-ico, .side-chev { flex: none; display: inline-flex; width: 16px; height: 16px; }
+  .side-ico svg, .side-chev svg { width: 16px; height: 16px; }
+  .side-row .more { flex: none; }
+  @media (hover: hover) { .side-row:not(:hover):not(:focus-within) .more { opacity: 0; } }
+  .side-kids { margin-left: var(--pds-sp-16); display: flex; flex-direction: column; gap: 2px; }
+  .side-rename { flex: 1; min-width: 0; height: var(--pds-sp-32); padding: 0 var(--pds-sp-08); border: 1px solid var(--pds-stroke-brand); border-radius: var(--pds-r-08); background: var(--pds-bg-input); color: var(--pds-fg-neutral); font: inherit; box-sizing: border-box; }
+  .side-row.drop-in { outline: 2px solid var(--pds-stroke-brand); }
+  .side-row.drop-before { box-shadow: 0 -2px 0 var(--pds-stroke-brand); }
+  .side-foot { padding-top: var(--pds-sp-08); border-top: 1px solid var(--pds-stroke-neutral-weak); }
+  .side-foot .side-main { width: 100%; }
+  .side-foot .side-main[aria-current="page"] { background: var(--pds-bg-brand-weak); }
+  .side-empty { margin: 0; padding: var(--pds-sp-08); color: var(--pds-fg-neutral-subtle); }
+  @media (max-width: 719px) {
+    #side { position: fixed; left: 0; top: var(--top, 0px); bottom: 0; height: auto; width: min(280px, 85vw); z-index: 70; box-shadow: var(--pds-shadow-elevated); }
+  }
+
+  /* 마우스 오른쪽 버튼 메뉴, 알림, 끌기 표시 */
+  .popover.ctx { width: 240px; padding: var(--pds-sp-08); gap: var(--pds-sp-04); }
+  .toast { position: fixed; left: 50%; bottom: var(--pds-sp-24); transform: translateX(-50%); z-index: 90; max-width: calc(100vw - 32px); box-sizing: border-box; padding: var(--pds-sp-08) var(--pds-sp-16); border-radius: var(--pds-r-08); background: var(--pds-bg-neutral-inverted); color: var(--pds-fg-neutral-inverted); box-shadow: var(--pds-shadow-elevated); pointer-events: none; }
+  body.dragging-task { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+  .drag-ghost { position: fixed; left: 0; top: 0; z-index: 95; max-width: 260px; box-sizing: border-box; padding: var(--pds-sp-04) var(--pds-sp-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--pds-stroke-brand); border-radius: var(--pds-r-08); background: var(--pds-bg-layer-default); color: var(--pds-fg-neutral); box-shadow: var(--pds-shadow-elevated); pointer-events: none; }
+  .drop-line { position: fixed; z-index: 94; height: 3px; border-radius: var(--pds-r-half); background: var(--pds-stroke-brand); pointer-events: none; }
+  .drop-line.bad { background: var(--pds-bg-critical-solid); }
+  .blk.drop-hot > .card { outline: 2px dashed var(--pds-stroke-brand); outline-offset: 2px; }
+  .pal-auto[aria-pressed="true"] { outline: 2px solid var(--pds-stroke-brand); outline-offset: 2px; }
+  #ev-tones { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pds-sp-08); }
 </style>
 </head>
 <body>
@@ -312,6 +355,9 @@
 <!-- 업무 화면 -->
 <div id="app" hidden>
   <header class="topbar">
+    <button type="button" id="side-toggle" class="btn btn-ghost btn-m btn-icon-only" aria-controls="side" aria-expanded="true" aria-label="노트 목록 숨기기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
     <h1 class="pds-t-sub1 logo">EasyNote</h1>
 
     <div class="menu-wrap">
@@ -356,9 +402,6 @@
           <button type="button" id="autoalign" class="btn btn-ghost btn-m">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>블록 자동 정렬
           </button>
-          <button type="button" id="open-archive" class="btn btn-ghost btn-m">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h14M19 8v11a2 2 0 0 1-2 2M10 12h4"/></svg>완료 보관함
-          </button>
           <div class="menu-sep"></div>
           <button type="button" id="switch-account" class="btn btn-ghost btn-m">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>계정 전환
@@ -387,17 +430,47 @@
     <p class="callout-body" id="banner-text"></p>
   </div>
 
-  <main id="stage">
-    <div id="canvas">
-      <div id="ghost" hidden></div>
-    </div>
-    <div id="empty" class="card" hidden>
-      <div class="card-header">
-        <h2 class="card-title">빈 화면입니다</h2>
-        <p class="card-description">위쪽 '생성' 메뉴 또는 오른쪽 아래의 + 버튼에서 달력, 할 일, 메모, 도형을 추가하십시오. 블록은 격자에 맞추어 이동하고 크기를 조절할 수 있습니다.</p>
+  <div class="shell">
+    <aside id="side" aria-label="노트 목록">
+      <div class="side-head">
+        <h2 class="pds-t-sub2 side-title">노트</h2>
+        <button type="button" id="new-page" class="btn btn-ghost btn-xs btn-icon-only" aria-label="새 노트" title="새 노트"></button>
+        <button type="button" id="new-folder" class="btn btn-ghost btn-xs btn-icon-only" aria-label="새 폴더" title="새 폴더"></button>
+        <button type="button" id="side-hide" class="btn btn-ghost btn-xs btn-icon-only" aria-label="노트 목록 숨기기" title="노트 목록 숨기기"></button>
       </div>
-    </div>
-  </main>
+      <nav id="side-tree" class="side-tree" aria-label="노트와 폴더"></nav>
+      <div class="side-foot">
+        <button type="button" id="side-archive" class="side-main side-archive"><span class="side-ico" id="side-archive-ico"></span><span class="label">완료 보관함</span><span id="side-archive-count" class="badge badge-neutral-weak" hidden></span></button>
+      </div>
+    </aside>
+    <main id="stage">
+      <div id="page-head" class="page-head"><input id="page-title" class="page-title pds-t-h3" type="text" maxlength="80" autocomplete="off" placeholder="제목 없음" aria-label="노트 제목"></div>
+      <div id="canvas">
+        <div id="ghost" hidden></div>
+      </div>
+      <div id="empty" class="card" hidden>
+        <div class="card-header">
+          <h2 class="card-title">빈 노트입니다</h2>
+          <p class="card-description">위쪽 '생성' 메뉴, 오른쪽 아래의 + 버튼, 또는 빈 곳을 마우스 오른쪽 버튼으로 눌러 달력, 할 일, 메모, 도형을 추가하십시오. 블록은 격자에 맞추어 이동하고 크기를 조절할 수 있습니다.</p>
+        </div>
+      </div>
+      <section id="archive-view" hidden aria-labelledby="archive-heading">
+        <h2 id="archive-heading" class="pds-t-h3">완료 보관함</h2>
+        <p class="pds-t-body3 arch-note">완료한 지 5일이 지난 할 일이 이곳으로 자동 이동합니다. 필요한 항목은 복원할 수 있습니다.</p>
+        <form id="archive-form" class="search-bar" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="archive-search" class="search-bar-input" type="search" autocomplete="off" aria-label="보관함 검색" placeholder="보관된 할 일을 검색하십시오">
+          <button type="button" class="search-bar-clear" aria-label="지우기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor" opacity="0.16"/><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="1.667" stroke-linecap="round"/></svg></button>
+        </form>
+        <div id="archive-error" class="callout callout-caution" role="alert" hidden>
+          <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
+          <p class="callout-body" id="archive-error-text"></p>
+        </div>
+        <p id="archive-count" class="pds-t-body3 arch-note" aria-live="polite"></p>
+        <ul id="archive-list" class="arch-list"></ul>
+      </section>
+    </main>
+  </div>
 
   <div class="fab-wrap">
     <div id="menu-fab" class="popover" hidden>
@@ -479,35 +552,6 @@
   </form>
 </dialog>
 
-<!-- 완료 보관함 -->
-<dialog id="archive-dialog" aria-labelledby="archive-heading">
-  <div class="card">
-    <div class="card-header">
-      <h2 id="archive-heading" class="card-title">완료 보관함</h2>
-      <p class="card-description">완료한 지 5일이 지난 할 일이 이곳으로 자동 이동합니다. 필요한 항목은 복원할 수 있습니다.</p>
-    </div>
-    <div class="card-content">
-      <form id="archive-form" class="search-bar" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="archive-search" class="search-bar-input" type="search" autocomplete="off" aria-label="보관함 검색" placeholder="보관된 할 일을 검색하십시오">
-        <button type="button" class="search-bar-clear" aria-label="지우기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor" opacity="0.16"/><path d="M7 7l6 6M13 7l-6 6" stroke="currentColor" stroke-width="1.667" stroke-linecap="round"/></svg></button>
-      </form>
-      <div id="archive-error" class="callout callout-caution" role="alert" hidden>
-        <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
-        <p class="callout-body" id="archive-error-text"></p>
-      </div>
-      <div class="arch-tools">
-        <button type="button" id="archive-sample" class="btn btn-neutral-outline btn-s">예시 4건 넣어 보기</button>
-        <button type="button" id="archive-sample-del" class="btn btn-neutral-outline btn-s" hidden>예시 항목 지우기</button>
-      </div>
-      <p id="archive-count" class="pds-t-body3 arch-note" aria-live="polite"></p>
-      <ul id="archive-list" class="arch-list"></ul>
-    </div>
-    <div class="card-footer">
-      <button type="button" id="archive-close" class="btn btn-neutral-solid btn-m">닫기</button>
-    </div>
-  </div>
-</dialog>
 
 <script type="module">
 // ▼ Firebase 콘솔의 웹 앱 설정값
@@ -525,6 +569,7 @@ const COLS = 12, ROW = 40, GAP = 12;
 const DEF = { calendar: [5, 11], todo: [4, 8], memo: [4, 6], shape: [2, 3] };
 const MIN = { calendar: [3, 8], todo: [3, 4], memo: [2, 3], shape: [1, 1] };
 const NAME = { calendar: "달력", todo: "할 일", memo: "메모", shape: "도형" };
+const ARCH = "@archive"; // 왼쪽 노트 목록의 '완료 보관함'을 가리키는 값
 const SHAPES = [["rect", "사각형"], ["round", "둥근 사각형"], ["ellipse", "원·타원"], ["diamond", "마름모"], ["triangle", "삼각형"], ["hexagon", "육각형"], ["star", "별"], ["arrow", "화살표"], ["line", "선"]];
 const TONES = [["neutral", "회색"], ["brand", "녹색"], ["informative", "파랑"], ["positive", "초록"], ["warning", "주황"], ["critical", "빨강"]];
 
@@ -556,6 +601,22 @@ const ICON = {
   more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>'
 };
+const ics = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+Object.assign(ICON, {
+  file: ics('<path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h6"/>'),
+  filePlus: ics('<path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h6M12 12v6M9 15h6"/>'),
+  folder: ics('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  folderPlus: ics('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/>'),
+  panel: ics('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'),
+  undo: ics('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+  archive: ics('<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h14M19 8v11a2 2 0 0 1-2 2M10 12h4"/>'),
+  sort: ics('<path d="M3 6h10M3 12h7M3 18h4M18 5v14m0 0-3-3m3 3 3-3"/>'),
+  align: ics('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
+  cal: ics('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  todo: ics('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/>'),
+  memo: ics('<path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h6M8 13h8M8 17h5"/>'),
+  shape: ics('<rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17" cy="17" r="4"/><path d="m17 3 4 4-4 4-4-4z"/>')
+});
 function iconButton(icon, label, cls = "btn btn-ghost btn-xs btn-icon-only") {
   const b = el("button", cls); b.type = "button"; b.setAttribute("aria-label", label); b.append(svg(icon)); return b;
 }
@@ -643,6 +704,10 @@ let events = [];            // { id, title, start, end, allDay, startTime, endTi
 const views = new Map();    // id → { el, update(b), refreshTasks() }
 let selectedId = null, pendingFocus = null, drag = null;
 const timers = new Map();
+const pages = new Map();    // id → { id, title, folderId, order }
+const folders = new Map();  // id → { id, title, order, open }
+let curPage = "", lastNote = "", unsubPages = null, unsubFolders = null, pendingPage = null, pendingFolder = null, mainCreating = false;
+const undoStack = [];       // 되돌리기 기록: { label, fn }
 
 const col = (name) => fs.collection(db, "users", user.uid, name);
 const ref = (name, id) => fs.doc(db, "users", user.uid, name, id);
@@ -661,6 +726,16 @@ const hasPending = (key) => timers.has(key);
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushAll(); });
 window.addEventListener("pagehide", flushAll);
 
+const toastEl = el("div", "toast pds-t-body3"); toastEl.hidden = true; toastEl.setAttribute("role", "status"); document.body.append(toastEl);
+let toastT = 0;
+function toast(text) { toastEl.textContent = text; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 2800); }
+function pushUndo(label, fn) { undoStack.push({ label, fn }); if (undoStack.length > 50) undoStack.shift(); syncUndo(); }
+async function undo() {
+  const a = undoStack.pop(); syncUndo();
+  if (!a) { toast("되돌릴 작업이 없습니다."); return; }
+  try { await a.fn(); toast(`되돌렸습니다: ${a.label}`); } catch (e) { banner(errText(e)); }
+}
+
 function patchBlock(id, patch) {
   const b = blocks.get(id); if (!b) return;
   Object.assign(b, patch);
@@ -668,6 +743,12 @@ function patchBlock(id, patch) {
   p.catch((e) => banner(errText(e)));
   return p;
 }
+
+/* ───────── 노트(페이지) 소속 ───────── */
+// pageId가 없는 예전 블록은 '내 노트(main)'에, 사라진 노트의 블록은 첫 노트에 속한 것으로 본다.
+const pageOf = (b) => (b.pageId && pages.has(b.pageId) ? b.pageId : pages.has("main") ? "main" : (([...pages.values()].sort((x, y) => (x.order - y.order) || String(x.title).localeCompare(String(y.title)))[0]) || {}).id || "");
+const onPage = (b) => !!curPage && curPage !== ARCH && pageOf(b) === curPage;
+const pageBlocks = () => [...blocks.values()].filter(onPage);
 
 /* ───────── 격자 계산 ───────── */
 const stackMode = () => matchMedia("(max-width: 719px)").matches;
@@ -703,7 +784,7 @@ function compact(list) {
   return out;
 }
 function findFree(w, h) {
-  const list = [...blocks.values()];
+  const list = pageBlocks();
   const bottom = list.reduce((m, b) => Math.max(m, b.y + b.h), 0);
   for (let y = 0; y <= bottom; y++) {
     for (let x = 0; x <= COLS - w; x++) {
@@ -729,11 +810,15 @@ function rectOf(b) { return (preview && preview.get(b.id)) || b; }
 
 function applyLayout() {
   const canvas = $("canvas");
+  const onNote = !!curPage && curPage !== ARCH;
+  const mine = pageBlocks();
+  $("empty").hidden = !onNote || mine.length > 0;
+  views.forEach((v, id) => { const b = blocks.get(id); if (b) v.el.hidden = !onPage(b); });
+  if (!onNote) return;
   const stack = stackMode();
   canvas.classList.toggle("stack", stack);
-  $("empty").hidden = blocks.size > 0;
   const { pitchX, pitchY } = metrics();
-  const list = [...blocks.values()].sort((a, b) => a.y - b.y || a.x - b.x);
+  const list = mine.sort((a, b) => a.y - b.y || a.x - b.x);
   let bottom = 0;
   list.forEach((b, i) => {
     const v = views.get(b.id); if (!v) return;
@@ -761,12 +846,15 @@ function applyLayout() {
 }
 new ResizeObserver(() => { if (user) applyLayout(); }).observe($("canvas"));
 
-function persistLayout(map) {
+function persistLayout(map, label) {
+  const olds = [];
   for (const [id, r] of map) {
     const b = blocks.get(id); if (!b) continue;
     if (b.x === r.x && b.y === r.y && b.w === r.w && b.h === r.h) continue;
+    olds.push([id, { x: b.x, y: b.y, w: b.w, h: b.h }]);
     patchBlock(id, { x: r.x, y: r.y, w: r.w, h: r.h });
   }
+  if (label && olds.length) pushUndo(label, () => { olds.forEach(([id, o]) => blocks.has(id) && patchBlock(id, o)); applyLayout(); });
 }
 
 /* ───────── 끌기·크기 조절 ───────── */
@@ -821,7 +909,7 @@ function stepGesture() {
     d.free = { left: s.pos.left, top: s.pos.top, width: Math.min(width, m.W - s.pos.left), height };
     moved = { id: b.id, x: s.b.x, y: s.b.y, w: clamp(Math.round((width + GAP) / m.pitchX), mw, COLS - s.b.x), h: Math.max(mh, Math.round((height + GAP) / m.pitchY)) };
   }
-  preview = resolve([...blocks.values()], moved);
+  preview = resolve(pageBlocks(), moved);
   d.target_ = moved;
   const g = $("ghost");
   g.style.left = moved.x * m.pitchX + "px"; g.style.top = moved.y * m.pitchY + "px";
@@ -839,7 +927,7 @@ function finishGesture(commit) {
   document.body.classList.remove("dragging"); hideGrid();
   $("ghost").hidden = true;
   views.get(d.id)?.el.classList.remove("is-active");
-  if (commit && wasMoved && result) persistLayout(result);
+  if (commit && wasMoved && result) persistLayout(result, "블록 이동·크기 조절");
   applyLayout();
 }
 
@@ -850,14 +938,12 @@ function nudge(dx, dy, resizing) {
   const t = resizing
     ? { id: b.id, x: b.x, y: b.y, w: clamp(b.w + dx, mw, COLS - b.x), h: Math.max(mh, b.h + dy) }
     : { id: b.id, w: b.w, h: b.h, x: clamp(b.x + dx, 0, COLS - b.w), y: Math.max(0, b.y + dy) };
-  const result = resolve([...blocks.values()], t);
-  persistLayout(result); applyLayout();
+  const result = resolve(pageBlocks(), t);
+  persistLayout(result, "블록 이동"); applyLayout();
 }
 function autoAlign() {
-  const result = compact([...blocks.values()]);
-  const before = new Map([...blocks].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
-  for (const [id, r] of result) { const o = before.get(id); if (o.x !== r.x || o.y !== r.y) patchBlock(id, { x: r.x, y: r.y }); }
-  applyLayout();
+  if (!curPage || curPage === ARCH) return;
+  persistLayout(compact(pageBlocks()), "블록 자동 정렬"); applyLayout();
 }
 
 /* ───────── 선택 ───────── */
@@ -878,12 +964,19 @@ function requestDelete(id) {
   const count = b.type === "todo" ? tasks.filter((t) => t.blockId === id).length : 0;
   const filled = (b.type === "memo" && (b.text || "").trim()) || count > 0;
   if (!filled) { removeBlock(id); return; }
-  askConfirm("블록을 삭제하시겠습니까?", b.type === "todo" ? `'${b.title || "할 일"}' 블록과 항목 ${count}개가 삭제됩니다. 되돌릴 수 없습니다.` : `'${b.title || "메모"}' 블록과 내용이 삭제됩니다. 되돌릴 수 없습니다.`, () => removeBlock(id));
+  askConfirm("블록을 삭제하시겠습니까?", b.type === "todo" ? `'${b.title || "할 일"}' 블록과 항목 ${count}개가 삭제됩니다. 삭제 후에는 되돌리기(Alt+Z)로 복구할 수 있습니다.` : `'${b.title || "메모"}' 블록과 내용이 삭제됩니다. 삭제 후에는 되돌리기(Alt+Z)로 복구할 수 있습니다.`, () => removeBlock(id));
 }
 function removeBlock(id) {
-  tasks.filter((t) => t.blockId === id).forEach((t) => run(fs.deleteDoc(ref("tasks", t.id))));
+  const b = blocks.get(id); if (!b) return;
+  const tk = tasks.filter((t) => t.blockId === id).map((t) => ({ ...t }));
+  const { id: _bid, ...data } = b, saved = { ...data, created: Date.now() };
+  tk.forEach((t) => run(fs.deleteDoc(ref("tasks", t.id))));
   run(fs.deleteDoc(ref("blocks", id)));
   if (selectedId === id) selectedId = null;
+  pushUndo(`'${b.title || NAME[b.type]}' 블록 삭제`, async () => {
+    await fs.setDoc(ref("blocks", id), saved);
+    await Promise.all(tk.map((t) => { const { id: tid, ...d } = t; return fs.setDoc(ref("tasks", tid), d); }));
+  });
 }
 $("confirm-cancel").addEventListener("click", () => { onConfirm = null; $("confirm").close(); });
 $("confirm-ok").addEventListener("click", () => { const f = onConfirm; onConfirm = null; $("confirm").close(); if (f) f(); });
@@ -941,7 +1034,7 @@ function reflow(order) {
   return out;
 }
 function reorder(id, dir) {
-  const list = [...blocks.values()].sort((a, b) => a.y - b.y || a.x - b.x);
+  const list = pageBlocks().sort((a, b) => a.y - b.y || a.x - b.x);
   const i = list.findIndex((b) => b.id === id), j = i + dir;
   if (j < 0 || j >= list.length) return;
   const want = list.slice(); [want[i], want[j]] = [want[j], want[i]];
@@ -950,7 +1043,7 @@ function reorder(id, dir) {
   const pa = { x: a.x, y: a.y }, pc = { x: c.x, y: c.y };
   const swapped = list.map((b) => (b.id === a.id ? { ...b, ...pc } : b.id === c.id ? { ...b, ...pa } : b));
   const result = resolve(swapped, swapped.find((b) => b.id === a.id));
-  persistLayout(readingOrder(result) === want.map((b) => b.id).join() ? result : reflow(want));
+  persistLayout(readingOrder(result) === want.map((b) => b.id).join() ? result : reflow(want), "블록 순서 변경");
   applyLayout();
 }
 
@@ -1071,7 +1164,7 @@ function normEvent(id, d) {
   const end = DATE_RE.test(d.end || "") && d.end >= d.start ? d.end : d.start;
   return { id, title: d.title || "(제목 없음)", start: d.start, end, allDay: d.allDay !== false, startTime: d.startTime || "", endTime: d.endTime || "",
     repeat: REPEATS.some((r) => r[0] === d.repeat) ? d.repeat : "none", until: DATE_RE.test(d.until || "") ? d.until : "",
-    tone: TONES.some((t) => t[0] === d.tone) ? d.tone : "brand", off: !!d.off, note: d.note || "" };
+    tone: TONES.some((t) => t[0] === d.tone) ? d.tone : "brand", color: /^#[0-9a-fA-F]{6}$/.test(d.color || "") ? d.color : "", off: !!d.off, note: d.note || "" };
 }
 // 반복 규칙에 따라 s가 일정이 시작되는 날인가
 function evStartsOn(ev, s) {
@@ -1283,6 +1376,18 @@ function autoLink() {
     const after = a.nextSibling; if (after) setCaret(after, after.nodeValue.length);
   } catch {}
 }
+function exitQuote(ed, b, q) {
+  document.execCommand("formatBlock", false, "p");
+  const cur = curBlock(ed);
+  if (cur && cur.closest("blockquote")) { // 한 번에 풀리지 않으면 인용 바깥에 새 문단을 만든다.
+    const np = document.createElement("p"); np.innerHTML = "<br>";
+    const quote = cur.closest("blockquote");
+    if (cur === quote || quote.children.length <= 1 || !quote.textContent.trim()) { quote.replaceWith(np); }
+    else { cur.remove(); quote.after(np); }
+    setCaret(np, 0);
+  }
+  syncEmpty(ed); ed.dispatchEvent(new Event("input", { bubbles: true }));
+}
 function bindRt(ed, o) {
   const block = !!o.block;
   ed.classList.add("rt"); ed.contentEditable = "true"; ed.setAttribute("role", "textbox"); ed.spellcheck = false;
@@ -1310,6 +1415,10 @@ function bindRt(ed, o) {
   });
   ed.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
+    if (block && e.key === "Enter" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { // 빈 인용 줄에서 Enter를 누르면 인용이 풀린다.
+      const b = curBlock(ed), q = b && b.closest("blockquote");
+      if (q && ed.contains(q) && !b.textContent.replace(/[​\s]/g, "")) { e.preventDefault(); exitQuote(ed, b, q); return; }
+    }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "x") { e.preventDefault(); document.execCommand("strikeThrough"); ed.dispatchEvent(new Event("input", { bubbles: true })); }
   });
   ed.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a"); if (a && ed.contains(a) && (e.ctrlKey || e.metaKey || ed._wasBlurred)) { e.preventDefault(); window.open(a.href, "_blank", "noopener,noreferrer"); } });
@@ -1342,7 +1451,7 @@ function paletteNodes(list, pick, autoLabel, current) {
     if (current && current.toLowerCase() === hex) b.setAttribute("aria-pressed", "true");
     b.addEventListener("click", () => pick(hex)); grid.append(b);
   });
-  const auto = el("button", "btn btn-neutral-outline btn-xs", autoLabel); auto.type = "button"; auto.addEventListener("click", () => pick(""));
+  const auto = el("button", "btn btn-neutral-outline btn-xs pal-auto", autoLabel); auto.type = "button"; auto.setAttribute("aria-pressed", String(!current)); auto.addEventListener("click", () => pick(""));
   return [grid, auto];
 }
 
@@ -1401,6 +1510,13 @@ function rbBtn(label, title, fn, o = {}) {
   ribbon.append(b); rbBtns.push(b); return b;
 }
 const rbSep = () => ribbon.append(el("span", "rb-sep"));
+const undoBtn = el("button", "btn btn-ghost btn-xs rb"); undoBtn.type = "button"; undoBtn.title = "되돌리기 (Alt+Z)"; undoBtn.setAttribute("aria-label", "되돌리기 (Alt+Z)");
+undoBtn.append(svg(ICON.undo), "되돌리기");
+undoBtn.addEventListener("pointerdown", (e) => e.preventDefault()); undoBtn.addEventListener("mousedown", (e) => e.preventDefault());
+undoBtn.addEventListener("click", undo);
+ribbon.append(undoBtn); rbSep();
+function syncUndo() { undoBtn.disabled = !undoStack.length; }
+syncUndo();
 let lastFore = "", lastMark = MARKS[0][1];
 const fmt = (cmd) => rtCmd(() => { document.execCommand("styleWithCSS", false, false); document.execCommand(cmd); });
 rbBtn("B", "굵게 (Ctrl+B)", () => fmt("bold"), { cls: "rb-b", state: "bold" });
@@ -1410,7 +1526,7 @@ rbBtn("S", "취소선 (Ctrl+Shift+X)", () => fmt("strikeThrough"), { cls: "rb-s"
 rbBtn("x₂", "아래 첨자", () => fmt("subscript"), { state: "subscript" });
 rbBtn("x²", "위 첨자", () => fmt("superscript"), { state: "superscript" });
 rbSep();
-const foreBtn = rbBtn("A", "글자색", (b) => openPop(b, [el("span", "field-label", "글자색"), ...paletteNodes(COLORS, (hex) => { lastFore = hex; paintBars(); rtCmd((ed) => colorCmd(ed, "fore", hex)); }, "기본 색", lastFore)], true), { bar: true });
+const foreBtn = rbBtn("A", "글자색", (b) => openPop(b, [el("span", "field-label", "글자색"), ...paletteNodes(COLORS, (hex) => { lastFore = hex; paintBars(); rtCmd((ed) => colorCmd(ed, "fore", hex)); }, "기본색", lastFore)], true), { bar: true });
 const markBtn = rbBtn("형광펜", "형광펜", (b) => openPop(b, [el("span", "field-label", "형광펜"), ...paletteNodes(MARKS, (hex) => { lastMark = hex || lastMark; paintBars(); rtCmd((ed) => colorCmd(ed, "hilite", hex)); }, "형광펜 없음", lastMark)], true), { bar: true });
 function paintBars() { foreBtn._bar.style.background = lastFore || "var(--pds-fg-neutral)"; markBtn._bar.style.background = lastMark; }
 paintBars();
@@ -1483,10 +1599,10 @@ function todoStruct(blockId) {
   };
   return { mine, groups, depth, subtree };
 }
-// 화면에 보이는 순서: 묶음은 (미완료 먼저, 마감일, 등록순), 묶음 안은 order 순. 접힌 항목의 하위는 숨긴다.
+// 화면에 보이는 순서: 묶음은 (미완료 먼저, 사용자가 정한 순서), 묶음 안은 order 순. 접힌 항목의 하위는 숨긴다.
 function todoRows(blockId) {
   const S = todoStruct(blockId);
-  S.groups.sort((a, b) => (+!!a.top.done - +!!b.top.done) || (a.top.due || "9999").localeCompare(b.top.due || "9999") || (a.top.order - b.top.order));
+  S.groups.sort((a, b) => (+!!a.top.done - +!!b.top.done) || (a.top.order - b.top.order));
   const rows = [];
   S.groups.forEach((g) => {
     let hideBelow = -1;
@@ -1541,10 +1657,135 @@ function indentTask(task, dir) {
   views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
 }
 function deleteTask(t) {
-  const sub = todoStruct(t.blockId).subtree(t), go = () => [t, ...sub].forEach((x) => run(fs.deleteDoc(ref("tasks", x.id))));
+  const sub = todoStruct(t.blockId).subtree(t), all = [t, ...sub].map((x) => ({ ...x }));
+  const go = () => {
+    all.forEach((x) => run(fs.deleteDoc(ref("tasks", x.id))));
+    pushUndo(`'${t.text}' 항목 삭제`, () => Promise.all(all.map((x) => { const { id, ...d } = x; return fs.setDoc(ref("tasks", id), d); })));
+  };
   if (!sub.length) go();
-  else askConfirm("하위 항목도 삭제하시겠습니까?", `'${t.text}' 항목과 하위 항목 ${sub.length}개가 삭제됩니다. 되돌릴 수 없습니다.`, go);
+  else askConfirm("하위 항목도 삭제하시겠습니까?", `'${t.text}' 항목과 하위 항목 ${sub.length}개가 삭제됩니다. 삭제 후에는 되돌리기(Alt+Z)로 복구할 수 있습니다.`, go);
 }
+function toggleTask(t) {
+  const id = t.id, prev = { done: !!t.done, doneAt: t.doneAt || 0 };
+  upd(t, { done: !t.done, doneAt: t.done ? 0 : Date.now() });
+  pushUndo(`'${t.text}' ${prev.done ? "완료 취소" : "완료 체크"}`, () => { const x = tasks.find((z) => z.id === id); if (x) upd(x, prev); });
+}
+const ctl = (n) => { const w = el("span", "ctl pds-t-body2"); w.append(n); return w; };
+
+// ── 순서 바꾸기: 끌어서 이동(같은 목록 안, 다른 목록으로), Alt+↑/↓ ──
+// moved(같은 묶음의 항목들)를 blockId 목록의 beforeTask 바로 앞(없으면 맨 끝)에 끼워 넣을 order 값을 만든다.
+function placeOrders(blockId, moved, beforeTask) {
+  const ids = new Set(moved.map((x) => x.id)), n = moved.length;
+  for (let tries = 0; tries < 2; tries++) {
+    const seq = tasks.filter((t) => t.blockId === blockId && !ids.has(t.id)).sort((a, b) => a.order - b.order);
+    let idx = beforeTask ? seq.findIndex((t) => t.id === beforeTask.id) : seq.length; if (idx < 0) idx = seq.length;
+    const lo = idx > 0 ? seq[idx - 1].order : null, hi = idx < seq.length ? seq[idx].order : null;
+    if (lo === null && hi === null) return moved.map((_, i) => Date.now() + i);
+    if (hi === null) return moved.map((_, i) => Math.max(Date.now(), lo + 1) + i);
+    if (lo === null) return moved.map((_, i) => hi - n + i);
+    const step = (hi - lo) / (n + 1);
+    if (step >= 0.001) return moved.map((_, i) => lo + step * (i + 1));
+    const base = seq[0].order; // 간격이 너무 좁아지면 번호를 다시 매긴다.
+    seq.forEach((t, i) => { const o = base + i * 10; if (t.order !== o) { t.order = o; run(fs.updateDoc(ref("tasks", t.id), { order: o })); } });
+  }
+  return moved.map((_, i) => Date.now() + i);
+}
+// set(항목과 하위 항목)을 target = { blockId, before, depth } 위치로 옮긴다.
+function applyTaskMove(set, target) {
+  const S0 = todoStruct(set[0].blockId), top = S0.depth.get(set[0].id), dl = target.depth - top;
+  const before = set.map((x) => ({ id: x.id, blockId: x.blockId, order: x.order, lvl: x.lvl }));
+  const lv = set.map((x) => clamp(S0.depth.get(x.id) + dl, 0, LVL_MAX));
+  const ords = placeOrders(target.blockId, set, target.before);
+  set.forEach((x, i) => upd(x, { blockId: target.blockId, order: ords[i], lvl: lv[i] }, false));
+  const name = set[0].text;
+  pushUndo(`'${name}' 위치 이동`, () => { before.forEach((o) => { const x = tasks.find((z) => z.id === o.id); if (x) upd(x, { blockId: o.blockId, order: o.order, lvl: o.lvl }, false); }); views.forEach((v) => v.refreshTasks && v.refreshTasks(true)); });
+  views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
+}
+function sortByDue(blockId) {
+  const S = todoStruct(blockId); if (S.mine.length < 2) return;
+  const gs = S.groups.slice().sort((a, b) => (+!!a.top.done - +!!b.top.done) || (a.top.due || "9999").localeCompare(b.top.due || "9999") || (a.top.order - b.top.order));
+  const base = Math.min(...S.mine.map((t) => t.order)), prev = S.mine.map((t) => ({ id: t.id, order: t.order }));
+  let changed = false;
+  gs.flatMap((g) => g.members).forEach((t, i) => { const o = base + i * 10; if (t.order !== o) { changed = true; upd(t, { order: o }, false); } });
+  views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
+  if (changed) pushUndo("마감일순 정렬", () => { prev.forEach((o) => { const x = tasks.find((z) => z.id === o.id); if (x) upd(x, { order: o.order }, false); }); views.forEach((v) => v.refreshTasks && v.refreshTasks(true)); });
+  else toast("이미 마감일 순서입니다.");
+}
+function moveStep(t, dir) {
+  const S = todoRows(t.blockId), i = S.rows.findIndex((r) => r.t.id === t.id); if (i < 0) return;
+  const d = S.rows[i].depth, set = [t, ...S.subtree(t)];
+  const okDone = (r) => d !== 0 || !!r.t.done === !!t.done;
+  let target = null;
+  if (dir < 0) {
+    for (let j = i - 1; j >= 0; j--) { const r = S.rows[j]; if (r.depth < d) break; if (r.depth === d) { if (okDone(r)) target = { before: r.t, depth: d }; break; } }
+  } else {
+    let j = i + 1; while (j < S.rows.length && S.rows[j].depth > d) j++;
+    for (; j < S.rows.length; j++) {
+      const r = S.rows[j]; if (r.depth < d) break;
+      if (r.depth === d) { if (okDone(r)) { const sub = S.subtree(r.t), last = sub.length ? sub[sub.length - 1] : r.t, nx = S.mine[S.mine.indexOf(last) + 1]; target = { before: nx || null, depth: d }; } break; }
+    }
+  }
+  if (!target) return;
+  target.blockId = t.blockId;
+  applyTaskMove(set, target);
+}
+
+let tdrag = null;
+function taskDropTarget(d, x, y) {
+  const blkEl = document.elementsFromPoint(x, y).map((n) => n.closest && n.closest(".blk")).find((n) => n && !n.hidden && blocks.get(n.dataset.id)?.type === "todo");
+  if (!blkEl) return null;
+  const list = blkEl.querySelector(".todo-list"), lr = list.getBoundingClientRect();
+  const rows = [...list.querySelectorAll(":scope > li.todo-item[data-id]")].filter((r) => !d.ids.has(r.dataset.id));
+  let before = null, depth = 0, line;
+  if (!rows.length) line = { left: lr.left, top: lr.top, width: lr.width };
+  else {
+    const hit = rows.find((r) => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+    if (hit) { const b = hit.getBoundingClientRect(); before = tasks.find((z) => z.id === hit.dataset.id) || null; depth = +hit.dataset.depth || 0; line = { left: b.left, top: b.top - 1, width: b.width }; }
+    else { const b = rows[rows.length - 1].getBoundingClientRect(); line = { left: lr.left, top: b.bottom + 1, width: lr.width }; }
+  }
+  return { blkEl, blockId: blkEl.dataset.id, before, depth, line, ok: depth + d.span <= LVL_MAX };
+}
+function startTaskDrag(ev, t) {
+  if (ev.pointerType === "mouse" && ev.button !== 0) return;
+  ev.preventDefault(); closePop();
+  const S = todoStruct(t.blockId), set = [t, ...S.subtree(t)], top = S.depth.get(t.id);
+  const d = tdrag = { set, ids: new Set(set.map((x) => x.id)), span: Math.max(...set.map((x) => S.depth.get(x.id))) - top, sx: ev.clientX, sy: ev.clientY, lx: ev.clientX, ly: ev.clientY, moved: false, target: null, ghost: null, line: null, tick: 0 };
+  const update = () => {
+    if (!d.moved) return;
+    d.ghost.style.transform = `translate(${d.lx + 12}px, ${d.ly + 10}px)`;
+    const tg = taskDropTarget(d, d.lx, d.ly);
+    document.querySelectorAll(".blk.drop-hot").forEach((n) => n !== (tg && tg.blkEl) && n.classList.remove("drop-hot"));
+    d.target = tg;
+    if (!tg) { d.line.hidden = true; return; }
+    tg.blkEl.classList.add("drop-hot");
+    d.line.hidden = false; d.line.classList.toggle("bad", !tg.ok);
+    Object.assign(d.line.style, { left: tg.line.left + "px", top: tg.line.top + "px", width: tg.line.width + "px" });
+    const body = tg.blkEl.querySelector(".blk-body"), r = body.getBoundingClientRect(); // 목록 가장자리에서 자동 스크롤
+    if (d.ly > r.bottom - 28) body.scrollTop += 12; else if (d.ly < r.top + 28) body.scrollTop -= 12;
+  };
+  const onMove = (e) => {
+    d.lx = e.clientX; d.ly = e.clientY;
+    if (!d.moved && Math.hypot(d.lx - d.sx, d.ly - d.sy) > 4) {
+      d.moved = true; document.body.classList.add("dragging-task");
+      d.ghost = el("div", "drag-ghost pds-t-body2", t.text); d.line = el("div", "drop-line"); d.line.hidden = true; document.body.append(d.ghost, d.line);
+      document.querySelector(`.todo-item[data-id="${t.id}"]`)?.classList.add("is-dragging");
+      d.tick = setInterval(update, 40);
+    }
+    update();
+  };
+  const finish = (commit) => {
+    window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel); window.removeEventListener("keydown", onKey);
+    clearInterval(d.tick); d.ghost && d.ghost.remove(); d.line && d.line.remove();
+    document.body.classList.remove("dragging-task"); document.querySelectorAll(".blk.drop-hot").forEach((n) => n.classList.remove("drop-hot"));
+    tdrag = null;
+    const tg = d.target;
+    if (commit && d.moved && tg && tg.ok) applyTaskMove(d.set, tg);
+    else views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
+  };
+  const onUp = () => { if (d.moved) update(); finish(true); }, onCancel = () => finish(false), onKey = (e) => { if (e.key === "Escape") finish(false); };
+  window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onCancel); window.addEventListener("keydown", onKey);
+}
+
 function itemPop(anchor, t, depth, addChild) {
   const nodes = [];
   const f = el("div", "field"); f.append(el("span", "field-label", "마감일"));
@@ -1558,7 +1799,7 @@ function itemPop(anchor, t, depth, addChild) {
   di.addEventListener("blur", () => { if (di.value && !validDate(di.value)) { err.textContent = "연도는 1900~2100년 사이의 4자리로 입력하십시오."; err.hidden = false; } });
   clear.addEventListener("click", () => { di.value = ""; err.hidden = true; upd(t, { due: "" }); });
   row.append(di, clear); f.append(row, err); nodes.push(f);
-  const cf = el("div", "field"); cf.append(el("span", "field-label", "항목 색상"), ...paletteNodes(COLORS, (hex) => { upd(t, { color: hex }); closePop(); }, "블록 색상 따르기", t.color));
+  const cf = el("div", "field"); cf.append(el("span", "field-label", "항목 색상"), ...paletteNodes(COLORS, (hex) => { upd(t, { color: hex }); closePop(); }, "기본색", t.color));
   nodes.push(cf);
   if (depth < LVL_MAX) { const add = el("button", "btn btn-neutral-outline btn-s", "하위 항목 추가"); add.type = "button"; add.addEventListener("click", () => { closePop(); addChild(); }); nodes.push(add); }
   openPop(anchor, nodes, false);
@@ -1568,8 +1809,10 @@ function buildTodo(b) {
   let list, dirty = false, draft = null, draftEd = null, formErr, colorBtn, refocus = null, lastColor = b.color || "";
   const paintColor = (c) => { v.el.classList.toggle("has-bc", !!c); if (c) v.el.style.setProperty("--bc", c); else v.el.style.removeProperty("--bc"); colorBtn.classList.toggle("has-bc", !!c); };
   const v = frame(b, (blk, body, slot) => {
-    colorBtn = iconButton(ICON.palette, "블록 색상"); slot.append(colorBtn);
-    colorBtn.addEventListener("click", () => openPop(colorBtn, [el("span", "field-label", "블록 색상 (색을 지정하지 않은 항목에 적용)"), ...paletteNodes(COLORS, (hex) => { patchBlock(blk.id, { color: hex }); paintColor(hex); closePop(); v.refreshTasks(true); views.forEach((x) => x !== v && x.refreshTasks && x.refreshTasks(true)); }, "기본 색", (blocks.get(blk.id) || {}).color)], false));
+    const sortBtn = iconButton(ICON.sort, "마감일순 정렬"); sortBtn.title = "마감일이 빠른 순서로 정렬(한 번 정렬한 뒤 직접 바꿀 수 있습니다)";
+    sortBtn.addEventListener("click", () => sortByDue(blk.id));
+    colorBtn = iconButton(ICON.palette, "블록 색상"); slot.append(sortBtn, colorBtn);
+    colorBtn.addEventListener("click", () => openPop(colorBtn, [el("span", "field-label", "블록 색상 (색을 지정하지 않은 항목에 적용)"), ...paletteNodes(COLORS, (hex) => { patchBlock(blk.id, { color: hex }); paintColor(hex); closePop(); v.refreshTasks(true); views.forEach((x) => x !== v && x.refreshTasks && x.refreshTasks(true)); }, "기본색", (blocks.get(blk.id) || {}).color)], false));
     const form = el("form", "todo-form");
     const text = el("div", "input grow todo-add pds-t-body2"); text.dataset.ph = "할 일을 입력하십시오"; text.setAttribute("aria-label", "할 일");
     bindRt(text, { block: false });
@@ -1616,6 +1859,7 @@ function buildTodo(b) {
       if (e.key === "Enter" && e.altKey) { e.preventDefault(); document.execCommand("insertLineBreak"); }
       else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ed.blur(); }
       else if (e.key === "Escape") { e.preventDefault(); clearTimeout(timers.get(key)?.t); timers.delete(key); ed.innerHTML = current(); syncEmpty(ed); ed.blur(); }
+      else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); flush(key); refocus = t.id; moveStep(t, e.key === "ArrowUp" ? -1 : 1); }
       else if (e.key === "Tab") { e.preventDefault(); ed._indent(e.shiftKey ? -1 : 1); }
     });
   }
@@ -1623,34 +1867,36 @@ function buildTodo(b) {
     const t = e.t, li = el("li", "todo-item" + (t.done ? " is-done" : ""));
     li.dataset.id = t.id; li.dataset.depth = e.depth; li.style.setProperty("--d", e.depth);
     const c = taskColor(t); if (c) { li.classList.add("has-c"); li.style.setProperty("--ic", c); }
-    if (e.hasKids) {
-      const fold = iconButton(e.collapsed ? ICON.next : ICON.down, e.collapsed ? "하위 항목 펼치기" : "하위 항목 접기"); fold.classList.add("fold"); fold.setAttribute("aria-expanded", String(!e.collapsed));
-      fold.addEventListener("click", () => upd(t, { collapsed: !e.collapsed }));
-      li.append(fold);
-    } else li.append(el("span", "fold-sp"));
     const chk = makeCheck(t.done, t.text);
-    chk.addEventListener("click", () => upd(t, { done: !t.done, doneAt: t.done ? 0 : Date.now() }));
-    const ed = el("div", "todo-text pds-t-body2"); ed.setAttribute("aria-label", "할 일 (Alt+Enter: 줄바꿈, Tab: 하위 항목)");
+    chk.addEventListener("click", () => toggleTask(t));
+    const ed = el("div", "todo-text pds-t-body2"); ed.setAttribute("aria-label", "할 일 (Alt+Enter: 줄바꿈, Tab: 하위 항목, Alt+↑↓: 순서 이동)");
     ed.innerHTML = cleanHtml(t.html || escHtml(t.text), false);
     bindItem(ed, t);
-    li.append(chk, ed);
-    if (e.collapsed) li.append(el("span", "badge badge-neutral-weak", `하위 ${e.hidden}개`));
+    li.append(ctl(chk), ed);
+    if (e.collapsed) li.append(ctl(el("span", "badge badge-neutral-weak", `하위 ${e.hidden}개`)));
     if (t.done && t.doneAt) {
       const left = Math.max(1, Math.ceil((t.doneAt + ARCHIVE_MS - Date.now()) / 86400000));
-      li.append(el("span", "badge badge-neutral-weak", `${left}일 후 보관`));
+      li.append(ctl(el("span", "badge badge-neutral-weak", `${left}일 후 보관`)));
     }
-    const more = iconButton(ICON.more, "항목 설정 (마감일·색상·하위 항목)"); more.classList.add("more");
     const addChild = () => { if (t.collapsed) upd(t, { collapsed: false }, false); draft = { parent: t.id }; v.refreshTasks(true); };
-    more.addEventListener("click", () => itemPop(more, t, e.depth, addChild));
     if (t.due) {
       const today = todayStr(), ok = validDate(t.due);
       const tone = !ok ? "critical" : !t.done && t.due < today ? "critical" : t.due === today ? "informative" : "neutral";
       const bd = el("button", `badge badge-${tone}-weak badge-btn`, ok ? t.due.slice(5).replace("-", "/") : "날짜 확인"); bd.type = "button"; bd.title = ok ? `마감일 ${t.due} (눌러서 수정)` : "마감일 형식이 올바르지 않습니다. 눌러서 다시 지정하십시오.";
       bd.addEventListener("click", () => itemPop(bd, t, e.depth, addChild));
-      li.append(bd);
+      li.append(ctl(bd));
     }
+    if (e.hasKids) {
+      const fold = iconButton(e.collapsed ? ICON.next : ICON.down, e.collapsed ? "하위 항목 펼치기" : "하위 항목 접기"); fold.classList.add("fold"); fold.setAttribute("aria-expanded", String(!e.collapsed));
+      fold.addEventListener("click", () => upd(t, { collapsed: !e.collapsed }));
+      li.append(ctl(fold));
+    }
+    const grip = iconButton(ICON.grip, "순서 이동 (끌어서 이동, Alt+↑/↓)"); grip.classList.add("todo-grip");
+    grip.addEventListener("pointerdown", (ev) => startTaskDrag(ev, t));
+    const more = iconButton(ICON.more, "항목 설정 (마감일·색상·하위 항목)"); more.classList.add("more");
+    more.addEventListener("click", () => itemPop(more, t, e.depth, addChild));
     const del = iconButton(ICON.trash, "항목 삭제"); del.addEventListener("click", () => deleteTask(t));
-    li.append(more, del);
+    const acts = el("span", "acts pds-t-body2"); acts.append(grip, more, del); li.append(acts);
     return li;
   }
   function draftRow(parent) {
@@ -1674,10 +1920,12 @@ function buildTodo(b) {
       if (!ed.isConnected || !document.hasFocus() || draft !== me || document.activeElement === ed) return; // 다른 창으로 나갔다 돌아오는 경우에는 그대로 둔다.
       create(); draft = null; v.refreshTasks(true);
     }, 0));
-    li.append(el("span", "fold-sp"), el("span", "fold-sp"), ed);
+    const ph = makeCheck(false, ""); ph.disabled = true; ph.tabIndex = -1; ph.setAttribute("aria-hidden", "true"); ph.style.visibility = "hidden";
+    li.append(ctl(ph), ed);
     draftEd = ed; return li;
   }
   v.refreshTasks = (force) => {
+    if (!force && tdrag && tdrag.moved) { dirty = true; return; }
     const a = document.activeElement;
     if (!force && a && list.contains(a) && (a.classList.contains("rt") || a.closest(".rt"))) { dirty = true; return; }
     dirty = false; draftEd = null;
@@ -1799,7 +2047,7 @@ function buildCalendar(b) {
       btn.type = "button"; btn.dataset.date = s;
       const items = [];
       di.hols.forEach((h) => items.push({ hol: true, minor: !h.off, text: h.name })); // 공휴일은 빨간 글자로만 표시한다.
-      di.evs.forEach((e) => items.push({ tone: e.tone, text: (evTime(e) ? evTime(e).slice(0, 5) + " " : "") + e.title }));
+      di.evs.forEach((e) => items.push({ tone: e.tone, color: e.color, text: (evTime(e) ? evTime(e).slice(0, 5) + " " : "") + e.title }));
       di.tasks.forEach((t) => items.push({ tone: "brand", color: taskColor(t), text: t.text }));
       const dots = el("span", "cal-dots");
       items.filter((x) => !x.hol).slice(0, 4).forEach((x) => { const d = el("span", `cal-dot t-${x.tone}`); tint(d, x.color); dots.append(d); });
@@ -1823,7 +2071,7 @@ function buildCalendar(b) {
     const ul = el("ul", "cal-items");
     di.hols.forEach((h) => { const li = el("li", "cal-item is-hol" + (h.off ? "" : " minor")); li.append(el("span", "when", h.off ? "공휴일" : "기념일"), el("span", "what", h.name)); ul.append(li); });
     di.evs.forEach((e) => {
-      const li = el("li"); const btn = el("button", `cal-item t-${e.tone}`); btn.type = "button";
+      const li = el("li"); const btn = el("button", `cal-item t-${e.tone}`); btn.type = "button"; tint(btn, e.color);
       btn.append(el("span", "when", evTime(e) || "종일"), el("span", "what", e.title));
       if (e.repeat !== "none") btn.append(el("span", "badge badge-neutral-weak", repeatLabel(e)));
       btn.addEventListener("click", () => openEvent(e));
@@ -1850,12 +2098,8 @@ function buildCalendar(b) {
 const evd = $("ev-dialog");
 let evEditing = null, evTone = "brand";
 const evTones = $("ev-tones");
-TONES.forEach(([k, name]) => {
-  const t = el("button", `tone t-${k}`); t.type = "button"; t.dataset.tone = k; t.setAttribute("aria-label", name);
-  t.addEventListener("click", () => { evTone = k; paintEvTone(); });
-  evTones.append(t);
-});
-function paintEvTone() { evTones.querySelectorAll("button").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tone === evTone))); }
+let evColor = "";
+function paintEvTone() { evTones.replaceChildren(...paletteNodes(COLORS, (hex) => { evColor = hex; paintEvTone(); }, "기본색", evColor)); }
 function evError(text) { $("ev-error-text").textContent = text || ""; $("ev-error").hidden = !text; }
 function syncEvForm() {
   $("ev-times").hidden = $("ev-allday").checked;
@@ -1867,17 +2111,21 @@ $("ev-start").addEventListener("change", () => { if (!$("ev-end").value || $("ev
 function openEvent(ev, date) {
   evEditing = ev ? ev.id : null;
   const day = date || todayStr();
-  const d = ev || { title: "", start: day, end: day, allDay: true, startTime: "09:00", endTime: "10:00", repeat: "none", until: "", tone: "brand", off: false, note: "" };
+  const d = ev || { title: "", start: day, end: day, allDay: true, startTime: "09:00", endTime: "10:00", repeat: "none", until: "", tone: "brand", color: "", off: false, note: "" };
   $("ev-heading").textContent = ev ? "일정 수정" : "일정 추가";
   $("ev-title").value = d.title; $("ev-start").value = d.start; $("ev-end").value = d.end;
   $("ev-allday").checked = d.allDay; $("ev-stime").value = d.startTime || "09:00"; $("ev-etime").value = d.endTime || "10:00";
   $("ev-repeat").value = d.repeat; $("ev-until").value = d.until; $("ev-off").checked = d.off; $("ev-note").value = d.note;
-  evTone = d.tone; paintEvTone(); syncEvForm(); evError("");
+  evTone = d.tone; evColor = d.color || ""; paintEvTone(); syncEvForm(); evError("");
   $("ev-del").hidden = !ev;
   evd.showModal(); $("ev-title").focus();
 }
 $("ev-cancel").addEventListener("click", () => evd.close());
-$("ev-del").addEventListener("click", () => { if (evEditing) run(fs.deleteDoc(ref("events", evEditing))); evd.close(); });
+$("ev-del").addEventListener("click", () => {
+  const ev = evEditing && events.find((x) => x.id === evEditing);
+  if (ev) { const { id, ...d } = ev; run(fs.deleteDoc(ref("events", id))); pushUndo(`'${ev.title}' 일정 삭제`, () => fs.setDoc(ref("events", id), { ...d, created: Date.now() })); }
+  evd.close();
+});
 $("ev-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const title = $("ev-title").value.trim(), start = $("ev-start").value, end = $("ev-end").value || start;
@@ -1889,7 +2137,7 @@ $("ev-form").addEventListener("submit", (e) => {
   if (end < start) return evError("종료일은 시작일보다 빠를 수 없습니다.");
   if (!allDay && end === start && st && et && et < st) return evError("종료 시간이 시작 시간보다 빠릅니다.");
   if (repeat !== "none" && until && until < start) return evError("반복 종료일은 시작일보다 빠를 수 없습니다.");
-  const data = { title, start, end, allDay, startTime: allDay ? "" : st, endTime: allDay ? "" : et, repeat, until: repeat === "none" ? "" : until, tone: evTone, off: $("ev-off").checked, note: $("ev-note").value.trim() };
+  const data = { title, start, end, allDay, startTime: allDay ? "" : st, endTime: allDay ? "" : et, repeat, until: repeat === "none" ? "" : until, tone: evColor ? "brand" : evTone, color: evColor, off: $("ev-off").checked, note: $("ev-note").value.trim() };
   if (evEditing) run(fs.updateDoc(ref("events", evEditing), data));
   else run(fs.setDoc(fs.doc(col("events")), { ...data, created: Date.now() }));
   evd.close();
@@ -2014,48 +2262,32 @@ function sweepArchive() {
     const b = blocks.get(t.blockId);
     fs.setDoc(ref("archive", t.id), { text: t.text, html: t.html || "", color: t.color || "", due: t.due || "", blockId: t.blockId, blockTitle: (b && b.title) || NAME.todo, doneAt: t.doneAt, archivedAt: now })
       .then(() => fs.deleteDoc(ref("tasks", t.id)))
-      .then(() => archiving.delete(t.id))
+      .then(() => { archiving.delete(t.id); scheduleArchiveReload(); })
       .catch((e) => { archiving.delete(t.id); banner(errText(e)); });
   });
 }
 setInterval(sweepArchive, 30 * 60 * 1000);
 
-const arch = $("archive-dialog");
-let archItems = [], archShown = 100;
+let archItems = [], archShown = 100, archT = 0;
 const dateText = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 function archError(text) { $("archive-error-text").textContent = text || ""; $("archive-error").hidden = !text; }
+function paintSideCount() { const c = $("side-archive-count"); c.textContent = String(archItems.length); c.hidden = !archItems.length; }
 async function loadArchive() {
   try {
     const snap = await fs.getDocs(col("archive"));
     archItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   } catch (e) { archItems = []; archError(errText(e) || "보관함을 불러오지 못했습니다."); }
-  renderArchive();
+  renderArchive(); paintSideCount();
 }
-async function openArchive() {
-  $("archive-search").value = ""; archShown = 100; archError("");
-  $("archive-count").textContent = "불러오는 중입니다.";
-  $("archive-list").replaceChildren();
-  arch.showModal();
-  await loadArchive();
-}
-// 보관함이 어떻게 보이는지 확인할 수 있도록 예시 항목을 넣고 지운다(예시 항목에는 sample 표시가 붙는다).
-async function addSamples() {
-  archError("");
-  const now = Date.now(), list = [["[예시] 주간 품질 회의 자료 정리", 6], ["[예시] 라인 점검 일지 제출", 9], ["[예시] 협력업체 납품 서류 확인", 14], ["[예시] 월간 클레임 현황 보고", 30]];
-  try {
-    await Promise.all(list.map(([text, d]) => fs.setDoc(fs.doc(col("archive")), { text, html: "", color: "", due: "", blockId: "", blockTitle: "예시", doneAt: now - d * 86400000, archivedAt: now - (d - 5) * 86400000, sample: true })));
-    await loadArchive();
-  } catch (e) { archError(errText(e)); }
-}
-async function removeSamples() {
-  archError("");
-  try { await Promise.all(archItems.filter((a) => a.sample).map((a) => fs.deleteDoc(ref("archive", a.id)))); archItems = archItems.filter((a) => !a.sample); renderArchive(); }
-  catch (e) { archError(errText(e)); }
+function scheduleArchiveReload() { clearTimeout(archT); archT = setTimeout(() => { if (user) loadArchive(); }, 1200); }
+// 예전에 '예시 넣기'로 만든 항목(sample 표시)은 불러올 때 자동으로 지운다.
+async function cleanupSamples() {
+  const old = archItems.filter((a) => a.sample); if (!old.length) return;
+  try { await Promise.all(old.map((a) => fs.deleteDoc(ref("archive", a.id)))); archItems = archItems.filter((a) => !a.sample); renderArchive(); paintSideCount(); } catch {}
 }
 function renderArchive(note) {
   const q = $("archive-search").value.trim().toLowerCase();
   const list = q ? archItems.filter((a) => `${a.text} ${a.blockTitle || ""}`.toLowerCase().includes(q)) : archItems;
-  $("archive-sample-del").hidden = !archItems.some((a) => a.sample);
   $("archive-count").textContent = note || `총 ${archItems.length}건${q ? ` · 검색 결과 ${list.length}건` : ""}`;
   const rows = list.slice(0, archShown).map((a) => {
     const li = el("li", "arch-row"), main = el("span", "arch-main");
@@ -2063,7 +2295,7 @@ function renderArchive(note) {
     const restore = el("button", "btn btn-neutral-outline btn-xs", "복원"); restore.type = "button";
     restore.addEventListener("click", () => restoreArchive(a));
     const del = iconButton(ICON.trash, "영구 삭제");
-    del.addEventListener("click", () => { run(fs.deleteDoc(ref("archive", a.id))); archItems = archItems.filter((x) => x.id !== a.id); renderArchive(); });
+    del.addEventListener("click", () => { run(fs.deleteDoc(ref("archive", a.id))); archItems = archItems.filter((x) => x.id !== a.id); renderArchive(); paintSideCount(); });
     li.append(main, restore, del);
     return li;
   });
@@ -2077,22 +2309,291 @@ function renderArchive(note) {
 }
 async function restoreArchive(a) {
   archError("");
-  const todos = [...blocks.values()].filter((b) => b.type === "todo").sort((x, y) => x.y - y.y || x.x - y.x);
+  const todos = [...blocks.values()].filter((b) => b.type === "todo").sort((x, y) => (+(pageOf(y) === lastNote) - +(pageOf(x) === lastNote)) || x.y - y.y || x.x - y.x);
   const target = todos.find((b) => b.id === a.blockId) || todos[0];
   if (!target) { archError("복원할 할 일 블록이 없습니다. 할 일 블록을 먼저 만들어 주십시오."); return; }
   try {
     await fs.setDoc(ref("tasks", a.id), { blockId: target.id, text: a.text, html: a.html || "", color: a.color || "", due: a.due || "", done: false, doneAt: 0, order: Date.now(), lvl: 0, collapsed: false });
     await fs.deleteDoc(ref("archive", a.id));
     archItems = archItems.filter((x) => x.id !== a.id);
-    renderArchive(`'${a.text}' 항목을 '${target.title || NAME.todo}' 블록으로 복원했습니다.`);
+    const pg = pages.get(pageOf(target));
+    renderArchive(`'${a.text}' 항목을 '${pg && pages.size > 1 ? pg.title + " › " : ""}${target.title || NAME.todo}' 블록으로 복원했습니다.`); paintSideCount();
   } catch (e) { archError(errText(e)); }
 }
-$("open-archive").addEventListener("click", () => { closeMenus(); openArchive(); });
-$("archive-close").addEventListener("click", () => arch.close());
-$("archive-sample").addEventListener("click", addSamples);
-$("archive-sample-del").addEventListener("click", removeSamples);
 $("archive-form").addEventListener("submit", (e) => e.preventDefault());
 $("archive-search").addEventListener("input", () => { archShown = 100; renderArchive(); });
+
+/* ───────── 왼쪽 노트 목록·폴더 ───────── */
+const byOrder = (a, b) => (a.order - b.order) || String(a.title).localeCompare(String(b.title));
+const allPages = () => [...pages.values()].sort(byOrder);
+const sortedFolders = () => [...folders.values()].sort(byOrder);
+const folderOf = (p) => (folders.has(p.folderId) ? p.folderId : "");
+const sortedPages = (fid) => allPages().filter((p) => folderOf(p) === (fid || ""));
+const sideTree = $("side-tree");
+let renaming = null, dragPageId = "", sideOpen = true;
+$("new-page").append(svg(ICON.filePlus)); $("new-folder").append(svg(ICON.folderPlus)); $("side-hide").append(svg(ICON.panel)); $("side-archive-ico").append(svg(ICON.archive));
+
+function setSide(on, save) {
+  sideOpen = on; $("side").hidden = !on;
+  const t = $("side-toggle"); t.setAttribute("aria-expanded", String(on)); t.setAttribute("aria-label", on ? "노트 목록 숨기기" : "노트 목록 보이기"); t.title = on ? "노트 목록 숨기기" : "노트 목록 보이기";
+  if (save) try { localStorage.setItem("wn-side", on ? "1" : "0"); } catch {}
+}
+{ let saved = null; try { saved = localStorage.getItem("wn-side"); } catch {} setSide(stackMode() ? false : saved !== "0"); }
+$("side-toggle").addEventListener("click", () => setSide(!sideOpen, true));
+$("side-hide").addEventListener("click", () => setSide(false, true));
+{ const bar = document.querySelector(".topbar"); new ResizeObserver(() => document.documentElement.style.setProperty("--top", bar.offsetHeight + "px")).observe(bar); }
+
+const orderAmong = (list, beforeId) => { // list: 형제 노트·폴더(옮기는 항목 제외, 정렬됨)
+  const i = beforeId ? list.findIndex((x) => x.id === beforeId) : list.length, idx = i < 0 ? list.length : i;
+  const lo = idx > 0 ? list[idx - 1].order : null, hi = idx < list.length ? list[idx].order : null;
+  if (lo === null && hi === null) return Date.now();
+  if (hi === null) return Math.max(lo + 1, Date.now());
+  if (lo === null) return hi - 1000;
+  return (lo + hi) / 2;
+};
+
+function renderSide() {
+  const r0 = sideTree.querySelector(".side-rename");
+  if (renaming && r0 && document.activeElement === r0) return; // 이름을 입력하는 동안에는 목록을 다시 그리지 않는다.
+  const out = [];
+  sortedFolders().forEach((f) => out.push(folderNode(f)));
+  sortedPages("").forEach((p) => out.push(pageRow(p)));
+  if (!pages.size) out.push(el("p", "side-empty pds-t-body3", "노트가 없습니다."));
+  sideTree.replaceChildren(...out);
+  if (curPage === ARCH) $("side-archive").setAttribute("aria-current", "page"); else $("side-archive").removeAttribute("aria-current");
+  const r = sideTree.querySelector(".side-rename"); if (r) { r.focus(); r.select(); }
+}
+function clearDrop() { sideTree.querySelectorAll(".drop-in, .drop-before").forEach((n) => n.classList.remove("drop-in", "drop-before")); }
+function renameInput(value, commit) {
+  const i = el("input", "side-rename pds-t-body2"); i.type = "text"; i.maxLength = 80; i.value = value; i.setAttribute("aria-label", "이름");
+  let done = false;
+  const end = (save) => { if (done) return; done = true; renaming = null; if (save) commit(i.value.trim()); renderSide(); };
+  i.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); }
+  });
+  i.addEventListener("blur", () => setTimeout(() => { if (!done && document.hasFocus()) end(true); }, 0)); // 다른 창으로 나갔다 오는 경우에는 그대로 둔다.
+  return i;
+}
+function startRename(kind, id) {
+  if (!sideOpen) setSide(true, true);
+  renaming = { kind, id }; renderSide();
+}
+function commitRename(kind, id, v) {
+  const it = (kind === "page" ? pages : folders).get(id); if (!it || !v || v === it.title) return;
+  it.title = v; run(fs.updateDoc(ref(kind === "page" ? "pages" : "folders", id), { title: v }));
+  if (kind === "page" && id === curPage) paintPageHead();
+}
+function pageRow(p) {
+  const row = el("div", "side-row"); row.dataset.page = p.id;
+  if (curPage === p.id) row.setAttribute("aria-current", "page");
+  const ico = el("span", "side-ico"); ico.append(svg(ICON.file));
+  if (renaming && renaming.kind === "page" && renaming.id === p.id) row.append(ico, renameInput(p.title, (v) => commitRename("page", p.id, v)));
+  else {
+    const main = el("button", "side-main"); main.type = "button"; main.append(ico, el("span", "label pds-t-body2", p.title || "제목 없음"));
+    main.addEventListener("click", () => gotoPage(p.id));
+    main.addEventListener("dblclick", () => startRename("page", p.id));
+    row.append(main); row.draggable = true;
+  }
+  const more = iconButton(ICON.more, "노트 메뉴"); more.classList.add("more");
+  more.addEventListener("click", (e) => { e.stopPropagation(); pageMenu(more, p); });
+  row.append(more);
+  row.addEventListener("dragstart", (e) => { dragPageId = p.id; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", p.id); } catch {} });
+  row.addEventListener("dragend", () => { dragPageId = ""; clearDrop(); });
+  row.addEventListener("dragover", (e) => { if (!dragPageId || dragPageId === p.id) return; e.preventDefault(); e.stopPropagation(); clearDrop(); row.classList.add("drop-before"); });
+  row.addEventListener("drop", (e) => {
+    if (!dragPageId) return; e.preventDefault(); e.stopPropagation();
+    const d = pages.get(dragPageId); dragPageId = ""; clearDrop();
+    if (d && d.id !== p.id) movePage(d, folderOf(p), p.id);
+  });
+  return row;
+}
+function folderNode(f) {
+  const wrap = el("div", "side-folder"); wrap.dataset.folder = f.id;
+  const row = el("div", "side-row is-folder");
+  const ico = el("span", "side-ico"); ico.append(svg(ICON.folder));
+  if (renaming && renaming.kind === "folder" && renaming.id === f.id) row.append(ico, renameInput(f.title, (v) => commitRename("folder", f.id, v)));
+  else {
+    const chev = el("span", "side-chev"); chev.append(svg(f.open ? ICON.down : ICON.next));
+    const main = el("button", "side-main"); main.type = "button"; main.setAttribute("aria-expanded", String(f.open));
+    main.append(chev, ico, el("span", "label pds-t-body2", f.title || "폴더"));
+    main.addEventListener("click", () => toggleFolder(f));
+    main.addEventListener("dblclick", () => startRename("folder", f.id));
+    row.append(main);
+  }
+  const more = iconButton(ICON.more, "폴더 메뉴"); more.classList.add("more");
+  more.addEventListener("click", (e) => { e.stopPropagation(); folderMenu(more, f); });
+  row.append(more);
+  row.addEventListener("dragover", (e) => { if (!dragPageId) return; e.preventDefault(); e.stopPropagation(); clearDrop(); row.classList.add("drop-in"); });
+  row.addEventListener("drop", (e) => {
+    if (!dragPageId) return; e.preventDefault(); e.stopPropagation();
+    const d = pages.get(dragPageId); dragPageId = ""; clearDrop();
+    if (d) movePage(d, f.id, null);
+  });
+  wrap.append(row);
+  if (f.open) {
+    const box = el("div", "side-kids"), kids = sortedPages(f.id);
+    box.append(...kids.map(pageRow));
+    if (!kids.length) box.append(el("p", "side-empty pds-t-body3", "비어 있음"));
+    wrap.append(box);
+  }
+  return wrap;
+}
+sideTree.addEventListener("dragover", (e) => { if (!dragPageId) return; e.preventDefault(); });
+sideTree.addEventListener("drop", (e) => { // 목록의 빈 곳에 놓으면 폴더 밖(맨 아래)으로 옮긴다.
+  if (!dragPageId) return; e.preventDefault();
+  const d = pages.get(dragPageId); dragPageId = ""; clearDrop();
+  if (d) movePage(d, "", null);
+});
+
+function menuBtn(label, fn, icon) {
+  const b = el("button", "btn btn-ghost btn-m"); b.type = "button"; if (icon) b.append(svg(icon)); b.append(label);
+  b.addEventListener("click", () => { closePop(); fn(); }); return b;
+}
+function pageMenu(anchor, p) {
+  const list = el("div", "menu-list");
+  list.append(menuBtn("이름 바꾸기", () => startRename("page", p.id)), menuBtn("위로 이동", () => shiftPage(p, -1)), menuBtn("아래로 이동", () => shiftPage(p, 1)));
+  if (folders.size) {
+    list.append(el("div", "menu-sep"), el("p", "pds-t-body3 menu-note", "폴더로 이동"));
+    sortedFolders().forEach((f) => { if (f.id !== folderOf(p)) list.append(menuBtn(f.title || "폴더", () => movePage(p, f.id, null), ICON.folder)); });
+    if (folderOf(p)) list.append(menuBtn("폴더 밖으로", () => movePage(p, "", null)));
+  }
+  const del = menuBtn("삭제", () => deletePage(p.id), ICON.trash); del.disabled = pages.size < 2;
+  list.append(el("div", "menu-sep"), del);
+  openPop(anchor, [list], false);
+}
+function folderMenu(anchor, f) {
+  const list = el("div", "menu-list");
+  list.append(menuBtn("이름 바꾸기", () => startRename("folder", f.id)), menuBtn("이 폴더에 새 노트", () => createPage(f.id), ICON.filePlus), el("div", "menu-sep"), menuBtn("폴더 삭제", () => deleteFolder(f), ICON.trash));
+  openPop(anchor, [list], false);
+}
+
+function createPage(folderId) {
+  const r = fs.doc(col("pages")); pendingPage = r.id;
+  const f = folders.get(folderId); if (f && !f.open) { f.open = true; run(fs.updateDoc(ref("folders", f.id), { open: true })); }
+  run(fs.setDoc(r, { title: "새 노트", folderId: folderId || "", order: Date.now(), created: Date.now() }));
+}
+function createFolder() {
+  const r = fs.doc(col("folders")); pendingFolder = r.id;
+  run(fs.setDoc(r, { title: "새 폴더", order: Date.now(), open: true, created: Date.now() }));
+}
+function toggleFolder(f) { f.open = !f.open; run(fs.updateDoc(ref("folders", f.id), { open: f.open })); renderSide(); }
+function movePage(p, folderId, beforeId) {
+  const order = orderAmong(sortedPages(folderId).filter((x) => x.id !== p.id), beforeId);
+  p.folderId = folderId; p.order = order;
+  run(fs.updateDoc(ref("pages", p.id), { folderId, order }));
+  const f = folders.get(folderId); if (f && !f.open) toggleFolder(f); else renderSide();
+}
+function shiftPage(p, dir) {
+  const sibs = sortedPages(folderOf(p)), i = sibs.findIndex((x) => x.id === p.id), j = i + dir;
+  if (j < 0 || j >= sibs.length) return;
+  movePage(p, folderOf(p), dir < 0 ? sibs[i - 1].id : (sibs[i + 2] || {}).id || null);
+}
+function deletePage(id) {
+  const pg = pages.get(id); if (!pg || pages.size < 2) return;
+  const bl = [...blocks.values()].filter((b) => pageOf(b) === id), tk = tasks.filter((t) => bl.some((b) => b.id === t.blockId));
+  askConfirm("노트를 삭제하시겠습니까?", `'${pg.title || "제목 없음"}' 노트와 블록 ${bl.length}개, 할 일 ${tk.length}개가 삭제됩니다. 되돌릴 수 없습니다.`, () => {
+    tk.forEach((t) => run(fs.deleteDoc(ref("tasks", t.id))));
+    bl.forEach((b) => run(fs.deleteDoc(ref("blocks", b.id))));
+    run(fs.deleteDoc(ref("pages", id)));
+    if (curPage === id) { const next = allPages().find((x) => x.id !== id); if (next) gotoPage(next.id); }
+  });
+}
+function deleteFolder(f) {
+  const kids = sortedPages(f.id);
+  askConfirm("폴더를 삭제하시겠습니까?", `'${f.title || "폴더"}' 폴더가 삭제됩니다. 안에 있는 노트 ${kids.length}개는 삭제되지 않고 폴더 밖으로 옮겨집니다.`, () => {
+    kids.forEach((k) => { k.folderId = ""; run(fs.updateDoc(ref("pages", k.id), { folderId: "" })); });
+    run(fs.deleteDoc(ref("folders", f.id)));
+  });
+}
+$("new-page").addEventListener("click", () => createPage(""));
+$("new-folder").addEventListener("click", createFolder);
+$("side-archive").addEventListener("click", () => gotoPage(ARCH));
+
+function paintPageHead() {
+  const onNote = !!curPage && curPage !== ARCH; $("page-head").hidden = !onNote; if (!onNote) return;
+  const pg = pages.get(curPage), t = $("page-title");
+  if (pg && document.activeElement !== t && !hasPending("pt" + curPage) && t.value !== pg.title) t.value = pg.title;
+}
+$("page-title").addEventListener("input", () => {
+  const id = curPage, pg = pages.get(id); if (!pg) return;
+  pg.title = $("page-title").value;
+  const lab = sideTree.querySelector(`[data-page="${id}"] .label`); if (lab) lab.textContent = pg.title || "제목 없음";
+  schedule("pt" + id, () => run(fs.updateDoc(ref("pages", id), { title: pg.title })));
+});
+$("page-title").addEventListener("blur", () => flush("pt" + curPage));
+$("page-title").addEventListener("keydown", (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter") $("page-title").blur(); });
+
+function gotoPage(id) {
+  if (id !== ARCH && !pages.has(id)) return;
+  flushAll();
+  curPage = id;
+  if (id !== ARCH) { lastNote = id; try { localStorage.setItem("wn-page", id); } catch {} }
+  select(null); closePop(); closeCtx(); closeMenus();
+  const arc = id === ARCH;
+  $("canvas").hidden = arc; $("archive-view").hidden = !arc;
+  if (arc) { archShown = 100; archError(""); $("archive-search").value = ""; renderArchive(); loadArchive(); }
+  paintPageHead(); applyLayout(); renderSide();
+  if (stackMode()) setSide(false);
+}
+function ensureCurrent() {
+  if (curPage === ARCH || (curPage && pages.has(curPage))) return;
+  let saved = ""; try { saved = localStorage.getItem("wn-page") || ""; } catch {}
+  const next = pages.has(saved) ? saved : (allPages()[0] || {}).id;
+  if (next) gotoPage(next); else { curPage = ""; applyLayout(); }
+}
+function onPages(snap) {
+  pages.clear();
+  snap.docs.forEach((d) => { const x = d.data(); pages.set(d.id, { id: d.id, title: x.title || "", folderId: x.folderId || "", order: Number.isFinite(x.order) ? x.order : 0 }); });
+  if (!pages.size && !(snap.metadata && snap.metadata.fromCache) && !mainCreating) { // 처음 사용하는 경우: 기본 노트를 만든다(예전 블록은 이 노트에 속한다).
+    mainCreating = true;
+    run(fs.setDoc(ref("pages", "main"), { title: "내 노트", folderId: "", order: 1, created: Date.now() }));
+  }
+  ensureCurrent();
+  if (pendingPage && pages.has(pendingPage)) {
+    const id = pendingPage; pendingPage = null;
+    gotoPage(id); if (sideOpen) startRename("page", id); else $("page-title").focus();
+  }
+  paintPageHead(); renderSide(); applyLayout();
+}
+function onFolders(snap) {
+  folders.clear();
+  snap.docs.forEach((d) => { const x = d.data(); folders.set(d.id, { id: d.id, title: x.title || "", order: Number.isFinite(x.order) ? x.order : 0, open: x.open !== false }); });
+  if (pendingFolder && folders.has(pendingFolder)) { const id = pendingFolder; pendingFolder = null; renaming = { kind: "folder", id }; }
+  renderSide();
+}
+
+/* ───────── 빈 곳 마우스 오른쪽 버튼 메뉴 ───────── */
+const ctx = el("div", "popover pop-fixed ctx"); ctx.hidden = true; ctx.setAttribute("role", "menu"); document.body.append(ctx);
+function closeCtx() { ctx.hidden = true; }
+function openCtx(x, y, at) {
+  const list = el("div", "menu-list");
+  const item = (icon, label, fn, disabled) => {
+    const b = el("button", "btn btn-ghost btn-m"); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(svg(icon), label); b.disabled = !!disabled;
+    b.addEventListener("click", () => { closeCtx(); fn(); }); return b;
+  };
+  list.append(item(ICON.align, "블록 자동 정렬", autoAlign), el("div", "menu-sep"),
+    item(ICON.cal, "달력 추가", () => createBlock("calendar", at)), item(ICON.todo, "할 일 추가", () => createBlock("todo", at)),
+    item(ICON.memo, "메모 추가", () => createBlock("memo", at)), item(ICON.shape, "도형 추가", () => createBlock("shape", at)),
+    el("div", "menu-sep"), item(ICON.undo, "되돌리기 (Alt+Z)", undo, !undoStack.length));
+  ctx.replaceChildren(list); ctx.hidden = false; ctx.style.left = "0px"; ctx.style.top = "0px";
+  const w = ctx.offsetWidth, h = ctx.offsetHeight;
+  ctx.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px"; ctx.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
+  const first = ctx.querySelector("button:not(:disabled)"); first && first.focus();
+}
+$("stage").addEventListener("contextmenu", (e) => {
+  if (!user || !curPage || curPage === ARCH || e.target.closest(".blk, input, textarea, select, [contenteditable='true'], .popover")) return;
+  e.preventDefault(); closeMenus(); closePop();
+  let at = null;
+  if (!stackMode()) {
+    const m = metrics(), r = $("canvas").getBoundingClientRect(), bottom = pageBlocks().reduce((n, b) => Math.max(n, b.y + b.h), 0);
+    at = { x: Math.max(0, Math.floor((e.clientX - r.left) / m.pitchX)), y: clamp(Math.floor((e.clientY - r.top) / m.pitchY), 0, bottom) };
+  }
+  openCtx(e.clientX, e.clientY, at);
+});
+document.addEventListener("pointerdown", (e) => { if (!ctx.hidden && !ctx.contains(e.target)) closeCtx(); }, true);
+window.addEventListener("resize", closeCtx);
+window.addEventListener("scroll", closeCtx, true);
 
 const BUILD = { todo: buildTodo, memo: buildMemo, calendar: buildCalendar, shape: buildShape };
 
@@ -2102,7 +2603,7 @@ function normalize(id, d) {
   const [dw, dh] = DEF[type], [mw, mh] = MIN[type];
   const num = (v, f) => (Number.isFinite(v) ? v : f);
   const w = clamp(Math.round(num(d.w, dw)), mw, COLS);
-  return { id, type, w, h: Math.max(mh, Math.round(num(d.h, dh))), x: clamp(Math.round(num(d.x, 0)), 0, COLS - w), y: Math.max(0, Math.round(num(d.y, 0))),
+  return { id, type, pageId: d.pageId || "", w, h: Math.max(mh, Math.round(num(d.h, dh))), x: clamp(Math.round(num(d.x, 0)), 0, COLS - w), y: Math.max(0, Math.round(num(d.y, 0))),
     title: d.title || "", text: d.text || "", html: d.html || "", color: d.color || "", kind: d.kind || "rect", tone: d.tone || "brand", label: d.label || "",
     fill: d.fill === "none" ? "none" : "solid", dash: !!d.dash, sw: [1, 2, 4].includes(d.sw) ? d.sw : 2, fs: FS[d.fs] ? d.fs : "m", bold: !!d.bold };
 }
@@ -2146,12 +2647,18 @@ function onEvents(snap) {
   if (!$("search-panel").hidden) runSearch();
 }
 
-function createBlock(type) {
+function createBlock(type, at) {
+  if (curPage === ARCH && pages.has(lastNote)) gotoPage(lastNote); // 보관함을 보는 중이면 마지막으로 본 노트에 만든다.
+  if (!curPage || curPage === ARCH || !pages.has(curPage)) return;
   const [w, h] = DEF[type];
-  const { x, y } = findFree(w, h);
+  let pos;
+  if (at && !stackMode()) { // 마우스 오른쪽 버튼을 누른 자리에 만들고, 겹치는 블록은 아래로 민다.
+    pos = { x: clamp(at.x, 0, COLS - w), y: Math.max(0, at.y) };
+    persistLayout(resolve(pageBlocks(), { id: "__new", x: pos.x, y: pos.y, w, h }));
+  } else pos = findFree(w, h);
   const r = fs.doc(col("blocks"));
   pendingFocus = r.id;
-  run(fs.setDoc(r, { type, x, y, w, h, title: type === "shape" ? "" : NAME[type], text: "", html: "", color: "", kind: "rect", tone: "brand", label: "", fill: "solid", dash: false, sw: 2, fs: "m", bold: false, created: Date.now() }));
+  run(fs.setDoc(r, { type, pageId: curPage, x: pos.x, y: pos.y, w, h, title: type === "shape" ? "" : NAME[type], text: "", html: "", color: "", kind: "rect", tone: "brand", label: "", fill: "solid", dash: false, sw: 2, fs: "m", bold: false, created: Date.now() }));
 }
 document.querySelectorAll("[data-create]").forEach((b) => b.addEventListener("click", () => { createBlock(b.dataset.create); closeMenus(); }));
 $("autoalign").addEventListener("click", () => { autoAlign(); closeMenus(); });
@@ -2171,7 +2678,7 @@ function snippet(text, q) {
 }
 function search(q) {
   const lc = q.toLowerCase(), out = [];
-  const title = (id) => blocks.get(id)?.title || NAME[blocks.get(id)?.type] || "";
+  const title = (id) => { const b = blocks.get(id), pg = b && pages.get(pageOf(b)); return (pg && pages.size > 1 ? pg.title + " › " : "") + (b?.title || NAME[b?.type] || ""); };
   blocks.forEach((b) => {
     if (b.title && b.title.toLowerCase().includes(lc)) out.push({ kind: NAME[b.type], text: b.title, sub: "", blockId: b.id });
     if (b.type === "memo" && b.text && b.text.toLowerCase().includes(lc)) out.push({ kind: "메모", text: snippet(b.text, q), sub: title(b.id), blockId: b.id });
@@ -2222,12 +2729,14 @@ function openHit(h) {
   closeSearch();
   if (h.eventId) { const e = events.find((x) => x.id === h.eventId); if (e) openEvent(e); return; }
   if (h.date) {
-    const cals = [...views].filter(([id]) => blocks.get(id)?.type === "calendar");
+    const cals = [...views].filter(([id]) => blocks.get(id)?.type === "calendar").sort((a, b) => (+onPage(blocks.get(b[0])) - +onPage(blocks.get(a[0]))));
     cals.forEach(([, cv]) => cv.goto(h.date));
+    if (cals[0] && !onPage(blocks.get(cals[0][0]))) gotoPage(pageOf(blocks.get(cals[0][0])));
     if (cals[0]) { const cv = cals[0][1]; select(cals[0][0]); cv.el.scrollIntoView({ block: "center", behavior: "smooth" }); cv.el.classList.add("flash"); setTimeout(() => cv.el.classList.remove("flash"), 1600); }
     return;
   }
   const v = views.get(h.blockId); if (!v) return;
+  const hb = blocks.get(h.blockId); if (hb && !onPage(hb)) gotoPage(pageOf(hb));
   select(h.blockId);
   v.el.scrollIntoView({ block: "center", behavior: "smooth" });
   v.el.classList.add("flash"); setTimeout(() => v.el.classList.remove("flash"), 1600);
@@ -2244,7 +2753,8 @@ $("search").addEventListener("keydown", (e) => {
 /* ───────── 키보드 단축키 ───────── */
 document.addEventListener("keydown", (e) => {
   const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
-  if (e.key === "Escape") { closeMenus(); closePop(); if (!typing) select(null); return; }
+  if (user && e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyZ" && !e.target.closest("dialog")) { e.preventDefault(); undo(); return; }
+  if (e.key === "Escape") { closeMenus(); closePop(); closeCtx(); if (!typing) select(null); return; }
   if (!user || typing || e.target.closest("dialog")) return;
   if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("search").focus(); return; }
   if (!selectedId || e.target.closest("button")) return;
@@ -2262,7 +2772,10 @@ function showApp(on) {
 function clearData() {
   timers.forEach((e) => clearTimeout(e.t)); timers.clear();
   unsubBlocks && unsubBlocks(); unsubTasks && unsubTasks(); unsubEvents && unsubEvents(); unsubBlocks = unsubTasks = unsubEvents = null;
-  views.forEach((v) => v.el.remove()); views.clear(); blocks.clear(); tasks = []; events = []; archiving.clear(); archItems = []; if (arch.open) arch.close();
+  unsubPages && unsubPages(); unsubFolders && unsubFolders(); unsubPages = unsubFolders = null;
+  views.forEach((v) => v.el.remove()); views.clear(); blocks.clear(); tasks = []; events = []; archiving.clear(); archItems = []; clearTimeout(archT);
+  pages.clear(); folders.clear(); curPage = ""; lastNote = ""; pendingPage = pendingFolder = null; mainCreating = false; renaming = null; undoStack.length = 0; syncUndo(); closeCtx();
+  $("canvas").hidden = false; $("archive-view").hidden = true; $("page-title").value = ""; paintSideCount(); renderSide();
   selectedId = null; pendingFocus = null; drag = null; preview = null; activeRt = null; closePop(); syncRibbon();
   $("search").value = ""; closeSearch(); closeMenus(); banner("");
 }
@@ -2271,9 +2784,12 @@ function signedIn(u) {
   if (!u) { showApp(false); return; }
   showApp(true);
   $("account").textContent = u.email || u.displayName || "";
+  unsubFolders = fs.onSnapshot(col("folders"), onFolders, (e) => banner(errText(e)));
+  unsubPages = fs.onSnapshot(col("pages"), onPages, (e) => banner(errText(e)));
   unsubBlocks = fs.onSnapshot(col("blocks"), onBlocks, (e) => banner(errText(e)));
   unsubTasks = fs.onSnapshot(col("tasks"), onTasks, (e) => banner(errText(e)));
   unsubEvents = fs.onSnapshot(col("events"), onEvents, (e) => banner(errText(e)));
+  loadArchive().then(cleanupSamples);
   applyLayout();
 }
 async function signIn() {
