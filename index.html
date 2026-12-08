@@ -105,35 +105,76 @@
     .menu-wrap .popover { left: var(--pds-sp-16); right: var(--pds-sp-16); width: auto; top: 100%; }
   }
 
+  /* 리본(서식 도구) */
+  .ribbon { flex: 1 0 100%; display: flex; align-items: center; gap: var(--pds-sp-04); overflow-x: auto; padding-top: var(--pds-sp-08); border-top: 1px solid var(--pds-stroke-neutral-weak); scrollbar-width: thin; }
+  .ribbon .btn { flex: none; white-space: nowrap; }
+  .rb-sep { flex: none; width: 1px; align-self: stretch; margin: 0 var(--pds-sp-04); background: var(--pds-stroke-neutral-weak); }
+  .rb-b { font-weight: 700; }
+  .rb-i { font-style: italic; }
+  .rb-u { text-decoration: underline; }
+  .rb-s { text-decoration: line-through; }
+  .rb-ico { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+  .rb-bar { display: block; width: 100%; min-width: var(--pds-sp-16); height: 3px; margin-top: 1px; border-radius: var(--pds-r-04); }
+  .popover.pop-fixed { position: fixed; z-index: 80; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; display: flex; flex-direction: column; gap: var(--pds-sp-12); padding: var(--pds-sp-12); box-sizing: border-box; }
+  .pop-fixed .field-label { display: block; }
+  .pop-fixed .input { width: 100%; box-sizing: border-box; }
+  .sw-grid { display: grid; grid-template-columns: repeat(8, var(--pds-sp-24)); gap: var(--pds-sp-08); }
+  .sw { width: var(--pds-sp-24); height: var(--pds-sp-24); padding: 0; border: 1px solid var(--pds-stroke-neutral-weak); border-radius: var(--pds-r-half); cursor: pointer; }
+  .sw[aria-pressed="true"] { outline: 2px solid var(--pds-stroke-brand); outline-offset: 2px; }
+  .size-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pds-sp-04); }
+  .pop-row { display: flex; gap: var(--pds-sp-08); align-items: center; }
+  .pop-err { margin: 0; color: var(--pds-fg-critical-contrast); }
+
+  /* 서식 있는 글 (할 일·메모 공통) */
+  .rt { position: relative; outline: none; overflow-wrap: anywhere; }
+  .rt[data-empty="1"]::before { content: attr(data-ph); position: absolute; left: 0; top: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pds-fg-placeholder); pointer-events: none; }
+  .rt a { color: var(--pds-fg-informative); }
+  .rt sub, .rt sup { font-size: 0.75em; }
+  .rt code { padding: 0 var(--pds-sp-04); border-radius: var(--pds-r-04); background: var(--pds-bg-neutral-weak); font-family: ui-monospace, Menlo, Consolas, monospace; }
+
   /* 할 일 */
-  .todo-form { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
+  .todo-form { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); align-items: flex-start; }
   .todo-form .grow { flex: 1 1 120px; width: auto; min-width: 0; }
   .todo-form .date { flex: 0 0 auto; width: auto; }
+  .todo-add { display: block; height: auto; min-height: var(--pds-sp-40); padding-top: var(--pds-sp-08); padding-bottom: var(--pds-sp-08); box-sizing: border-box; cursor: text; }
+  .todo-add[data-empty="1"]::before { left: var(--pds-sp-12); top: var(--pds-sp-08); max-width: calc(100% - var(--pds-sp-24)); }
   .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .todo-list li { display: flex; align-items: center; gap: var(--pds-sp-04); padding: var(--pds-sp-04) 0; }
-  .todo-text { min-width: 0; flex: 1; overflow-wrap: anywhere; text-align: left; }
-  .todo-text.done { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
-  .todo-edit { flex: 1; min-width: 0; width: auto; }
+  .todo-item { display: flex; align-items: flex-start; gap: var(--pds-sp-04); margin-left: calc(var(--pds-sp-24) * var(--d, 0)); padding: var(--pds-sp-04) 0 var(--pds-sp-04) var(--pds-sp-04); border-left: 3px solid transparent; }
+  .todo-item.has-c { border-left-color: var(--ic); }
+  .todo-item .check { margin-top: var(--pds-sp-04); }
+  .todo-item.has-c .pds-checkmark { border-color: var(--ic); }
+  .todo-item.has-c .pds-checkmark.is-selected { background: var(--ic); border-color: var(--ic); }
+  .fold, .fold-sp { flex: none; width: var(--pds-sp-24); height: var(--pds-sp-24); margin-top: var(--pds-sp-04); }
+  .todo-text { flex: 1; min-width: 0; padding: var(--pds-sp-04) var(--pds-sp-04); border-radius: var(--pds-r-04); cursor: text; text-align: left; }
+  .todo-text:focus { outline: 2px solid var(--pds-stroke-brand); outline-offset: 0; }
+  .todo-text[data-empty="1"]::before { left: var(--pds-sp-04); top: var(--pds-sp-04); }
+  .todo-item.is-done .todo-text { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
+  .todo-item > .badge, .todo-item > .badge-btn { flex: none; margin-top: var(--pds-sp-08); }
+  .badge-btn { border: 0; cursor: pointer; }
+  .todo-item > .btn { flex: none; margin-top: var(--pds-sp-04); }
   .todo-empty { margin: 0; color: var(--pds-fg-neutral-subtle); }
   .check { display: inline-flex; align-items: center; flex: none; border: 0; background: transparent; padding: 0; cursor: pointer; }
-  .todo-list li { gap: var(--pds-sp-08); }
+  .blk.has-bc > .card { box-shadow: inset 0 3px 0 var(--bc); }
+  .blk-slot .btn.has-bc { color: var(--bc); }
 
   /* 메모 */
-  .memo-bar { display: flex; flex-wrap: wrap; gap: var(--pds-sp-04); flex-shrink: 0; }
-  .memo-text { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; }
-  .memo-view { flex: 1; min-height: 0; overflow: auto; cursor: text; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--pds-sp-04); }
-  .md-line { margin: 0; }
-  .md-h1, .md-h2, .md-h3 { margin-top: var(--pds-sp-08); }
-  .md-quote { padding-left: var(--pds-sp-12); border-left: 3px solid var(--pds-stroke-neutral-weak); color: var(--pds-fg-neutral-muted); }
-  .md-row { display: flex; align-items: flex-start; gap: var(--pds-sp-08); }
-  .md-mark { flex: none; min-width: var(--pds-sp-16); color: var(--pds-fg-neutral-subtle); text-align: right; }
-  .md-row .check { margin-top: 2px; }
-  .md-done { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
-  .md-hr { height: 1px; margin: var(--pds-sp-08) 0; background: var(--pds-stroke-neutral-weak); }
-  .md-gap { height: var(--pds-sp-08); }
-  .md-code { padding: 0 var(--pds-sp-04); border-radius: var(--pds-r-04); background: var(--pds-bg-neutral-weak); font-family: ui-monospace, Menlo, Consolas, monospace; }
-  .memo-view a { color: var(--pds-fg-informative); }
-  .memo-placeholder { margin: 0; color: var(--pds-fg-placeholder); }
+  .memo-edit { flex: 1; min-height: 0; overflow: auto; box-sizing: border-box; padding: var(--pds-sp-08) var(--pds-sp-12); border: 1px solid var(--pds-stroke-neutral-weak); border-radius: var(--pds-r-08); background: var(--pds-bg-input); cursor: text; }
+  .memo-edit:focus { border-color: var(--pds-stroke-brand); }
+  .memo-edit[data-empty="1"]::before { left: var(--pds-sp-12); top: var(--pds-sp-08); max-width: calc(100% - var(--pds-sp-24)); }
+  .memo-edit p { margin: 0 0 var(--pds-sp-04); min-height: 1.5em; }
+  .memo-edit h1, .memo-edit h2, .memo-edit h3 { margin: var(--pds-sp-08) 0 var(--pds-sp-04); font-weight: 700; line-height: 1.3; }
+  .memo-edit h1 { font-size: 1.6em; }
+  .memo-edit h2 { font-size: 1.3em; }
+  .memo-edit h3 { font-size: 1.12em; }
+  .memo-edit blockquote { margin: var(--pds-sp-04) 0; padding-left: var(--pds-sp-12); border-left: 3px solid var(--pds-stroke-neutral-weak); color: var(--pds-fg-neutral-muted); }
+  .memo-edit ul, .memo-edit ol { margin: 0 0 var(--pds-sp-04); padding-left: var(--pds-sp-24); }
+  .memo-edit hr { height: 1px; margin: var(--pds-sp-08) 0; border: 0; background: var(--pds-stroke-neutral-weak); }
+  .memo-edit ul[data-chk] { list-style: none; padding-left: 0; }
+  .memo-edit ul[data-chk] ul[data-chk] { padding-left: var(--pds-sp-24); }
+  .memo-edit ul[data-chk] > li { position: relative; padding-left: calc(var(--pds-sp-24) + var(--pds-sp-04)); }
+  .memo-edit ul[data-chk] > li::before { content: ""; position: absolute; left: 0; top: 0.3em; box-sizing: border-box; width: var(--pds-sp-16); height: var(--pds-sp-16); border: 2px solid var(--pds-stroke-neutral-solid); border-radius: var(--pds-r-04); cursor: pointer; }
+  .memo-edit ul[data-chk] > li[data-c="1"]::before { content: "✓"; display: flex; align-items: center; justify-content: center; border-color: var(--pds-bg-brand-solid); background: var(--pds-bg-brand-solid); color: var(--pds-fg-neutral-inverted); font-size: 0.7em; line-height: 1; }
+  .memo-edit ul[data-chk] > li[data-c="1"] { color: var(--pds-fg-neutral-subtle); text-decoration: line-through; }
 
   /* 달력 */
   .cal-nav { display: flex; align-items: center; gap: var(--pds-sp-04); }
@@ -233,6 +274,14 @@
   .fab-wrap > .btn { border-radius: var(--pds-r-half); box-shadow: var(--pds-shadow-elevated); }
   .fab-wrap > .btn svg { width: 24px; height: 24px; }
   .fab-wrap .popover { position: absolute; top: auto; left: auto; right: 0; bottom: calc(100% + var(--pds-sp-08)); width: 200px; padding: var(--pds-sp-08); }
+
+  /* 달력: 공휴일은 빨간 글자로만, 할 일은 항목 색으로 */
+  .cal-hol { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--pds-sp-04); text-align: left; color: var(--pds-fg-critical-contrast); }
+  .cal-hol.minor { color: var(--pds-fg-neutral-subtle); }
+  .cal-item.is-hol { background: transparent; border-left-color: transparent; padding-left: 0; }
+  .cal-item.is-hol .what { color: var(--pds-fg-critical-contrast); }
+  .cal-item.is-hol.minor .what { color: var(--pds-fg-neutral-subtle); }
+  .arch-tools { display: flex; flex-wrap: wrap; gap: var(--pds-sp-08); }
 </style>
 </head>
 <body>
@@ -329,6 +378,8 @@
       </form>
       <div id="search-panel" class="popover" role="listbox" aria-label="검색 결과" hidden></div>
     </div>
+
+    <div id="ribbon" class="ribbon" role="toolbar" aria-label="서식 도구"></div>
   </header>
 
   <div id="banner" class="callout callout-caution" role="alert" hidden>
@@ -395,8 +446,8 @@
         <input id="ev-title" class="input" type="text" maxlength="100" placeholder="일정 제목을 입력하십시오" autocomplete="off">
       </div>
       <div class="ev-row">
-        <div class="field"><label class="field-label" for="ev-start">시작일</label><input id="ev-start" class="input" type="date"></div>
-        <div class="field"><label class="field-label" for="ev-end">종료일</label><input id="ev-end" class="input" type="date"></div>
+        <div class="field"><label class="field-label" for="ev-start">시작일</label><input id="ev-start" class="input" type="date" min="1900-01-01" max="2100-12-31"></div>
+        <div class="field"><label class="field-label" for="ev-end">종료일</label><input id="ev-end" class="input" type="date" min="1900-01-01" max="2100-12-31"></div>
       </div>
       <div class="ev-switch"><label for="ev-allday" class="pds-t-body2">종일</label><input id="ev-allday" type="checkbox" class="switch" role="switch" checked></div>
       <div id="ev-times" class="ev-row" hidden>
@@ -410,7 +461,7 @@
             <option value="none">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매월</option><option value="yearly">매년</option>
           </select></span>
         </div>
-        <div id="ev-until-field" class="field" hidden><label class="field-label" for="ev-until">반복 종료일 (선택)</label><input id="ev-until" class="input" type="date"></div>
+        <div id="ev-until-field" class="field" hidden><label class="field-label" for="ev-until">반복 종료일 (선택)</label><input id="ev-until" class="input" type="date" min="1900-01-01" max="2100-12-31"></div>
       </div>
       <div class="field"><span class="field-label" id="ev-tone-label">색</span><div id="ev-tones" class="tone-row" role="group" aria-labelledby="ev-tone-label"></div></div>
       <div class="ev-switch"><label for="ev-off" class="pds-t-body2">쉬는 날로 표시 (날짜를 빨간색으로 표시)</label><input id="ev-off" type="checkbox" class="switch" role="switch"></div>
@@ -444,6 +495,10 @@
       <div id="archive-error" class="callout callout-caution" role="alert" hidden>
         <span class="callout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3zM12 10v4M12 18h.01"/></svg></span>
         <p class="callout-body" id="archive-error-text"></p>
+      </div>
+      <div class="arch-tools">
+        <button type="button" id="archive-sample" class="btn btn-neutral-outline btn-s">예시 4건 넣어 보기</button>
+        <button type="button" id="archive-sample-del" class="btn btn-neutral-outline btn-s" hidden>예시 항목 지우기</button>
       </div>
       <p id="archive-count" class="pds-t-body3 arch-note" aria-live="polite"></p>
       <ul id="archive-list" class="arch-list"></ul>
@@ -497,7 +552,9 @@ const ICON = {
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   resize: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5 5 12M12 9l-3 3"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg>'
 };
 function iconButton(icon, label, cls = "btn btn-ghost btn-xs btn-icon-only") {
   const b = el("button", cls); b.type = "button"; b.setAttribute("aria-label", label); b.append(svg(icon)); return b;
@@ -814,23 +871,22 @@ function select(id) {
 }
 
 /* ───────── 삭제 ───────── */
-let deleting = null;
+let onConfirm = null;
+function askConfirm(title, desc, fn) { $("confirm-title").textContent = title; $("confirm-desc").textContent = desc; onConfirm = fn; $("confirm").showModal(); }
 function requestDelete(id) {
   const b = blocks.get(id); if (!b) return;
   const count = b.type === "todo" ? tasks.filter((t) => t.blockId === id).length : 0;
   const filled = (b.type === "memo" && (b.text || "").trim()) || count > 0;
   if (!filled) { removeBlock(id); return; }
-  deleting = id;
-  $("confirm-desc").textContent = b.type === "todo" ? `'${b.title || "할 일"}' 블록과 항목 ${count}개가 삭제됩니다. 되돌릴 수 없습니다.` : `'${b.title || "메모"}' 블록과 내용이 삭제됩니다. 되돌릴 수 없습니다.`;
-  $("confirm").showModal();
+  askConfirm("블록을 삭제하시겠습니까?", b.type === "todo" ? `'${b.title || "할 일"}' 블록과 항목 ${count}개가 삭제됩니다. 되돌릴 수 없습니다.` : `'${b.title || "메모"}' 블록과 내용이 삭제됩니다. 되돌릴 수 없습니다.`, () => removeBlock(id));
 }
 function removeBlock(id) {
   tasks.filter((t) => t.blockId === id).forEach((t) => run(fs.deleteDoc(ref("tasks", t.id))));
   run(fs.deleteDoc(ref("blocks", id)));
   if (selectedId === id) selectedId = null;
 }
-$("confirm-cancel").addEventListener("click", () => { deleting = null; $("confirm").close(); });
-$("confirm-ok").addEventListener("click", () => { const id = deleting; deleting = null; $("confirm").close(); if (id) removeBlock(id); });
+$("confirm-cancel").addEventListener("click", () => { onConfirm = null; $("confirm").close(); });
+$("confirm-ok").addEventListener("click", () => { const f = onConfirm; onConfirm = null; $("confirm").close(); if (f) f(); });
 
 /* ───────── 블록 공통 틀 ───────── */
 function frame(b, bodyBuilder) {
@@ -861,7 +917,7 @@ function frame(b, bodyBuilder) {
   return {
     el: root, title, ...parts,
     update(nb) {
-      if (!hasPending(key) && title.value !== (nb.title || "")) title.value = nb.title || "";
+      if (!hasPending(key) && document.activeElement !== title && title.value !== (nb.title || "")) title.value = nb.title || "";
       parts.update && parts.update(nb);
     }
   };
@@ -1047,212 +1103,647 @@ function makeCheck(done, label) {
   return chk;
 }
 
+/* ───────── 서식 있는 글 (할 일·메모 공통) ───────── */
+// 색은 사용자가 고르는 데이터이므로 값(#rrggbb)으로 저장한다.
+const COLORS = [["빨강", "#e03131"], ["주황", "#f76707"], ["노랑", "#f59f00"], ["연두", "#74b816"], ["초록", "#2f9e44"], ["청록", "#0ca678"], ["하늘", "#1098ad"], ["파랑", "#1c7ed6"],
+  ["남색", "#3b5bdb"], ["보라", "#7048e8"], ["자주", "#ae3ec9"], ["분홍", "#d6336c"], ["갈색", "#8d6e63"], ["회색", "#868e96"], ["진회색", "#495057"], ["검정", "#111111"]];
+const MARKS = [["노랑", "rgba(255,214,0,0.45)"], ["연두", "rgba(140,210,40,0.45)"], ["하늘", "rgba(0,200,230,0.40)"], ["파랑", "rgba(50,130,255,0.35)"], ["보라", "rgba(150,90,255,0.35)"], ["분홍", "rgba(255,70,140,0.35)"], ["주황", "rgba(255,150,0,0.40)"], ["회색", "rgba(130,140,150,0.35)"]];
+const SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// 연도는 1900~2100년의 4자리만 허용한다.
+function validDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8);
+  return y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate();
+}
+function dateInput(cls) {
+  const i = el("input", cls); i.type = "date"; i.min = "1900-01-01"; i.max = "2100-12-31"; return i;
+}
+
+const DROP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "OBJECT", "EMBED", "TEMPLATE", "HEAD", "TITLE", "META", "LINK", "SVG", "MATH", "INPUT", "BUTTON", "TEXTAREA", "SELECT", "IMG", "VIDEO", "AUDIO", "CANVAS"]);
+const INLINE = { B: "b", STRONG: "b", I: "i", EM: "i", U: "u", S: "s", STRIKE: "s", DEL: "s", SUB: "sub", SUP: "sup", CODE: "code" };
+const BLOCKS = { H1: "h1", H2: "h2", H3: "h3", H4: "h3", H5: "h3", H6: "h3", P: "p", DIV: "p", BLOCKQUOTE: "blockquote", UL: "ul", OL: "ol", LI: "li", HR: "hr" };
+const SAFE_COLOR = /^(#[0-9a-f]{3,8}|transparent|var\(--pds-fg-neutral\)|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\))$/i;
+function styleOf(n) {
+  const s = n.style, out = []; if (!s) return "";
+  if (s.color && SAFE_COLOR.test(s.color)) out.push("color:" + s.color);
+  if (s.backgroundColor && SAFE_COLOR.test(s.backgroundColor)) out.push("background-color:" + s.backgroundColor);
+  const m = /^(\d{1,2}(?:\.\d+)?)px$/.exec(s.fontSize || ""); if (m && +m[1] >= 8 && +m[1] <= 96) out.push("font-size:" + m[1] + "px");
+  return out.join(";");
+}
+// 허용한 태그와 스타일만 남기고 나머지는 모두 버린다(붙여넣기·저장 데이터 모두 이 함수를 거친다). block=false면 한 줄(줄바꿈 가능) 글만 허용한다.
+function cleanHtml(html, block, keepStyle = true) {
+  const src = new DOMParser().parseFromString("<body>" + html, "text/html").body;
+  const root = document.createElement("div");
+  const walk = (from, to) => {
+    from.childNodes.forEach((n) => {
+      if (n.nodeType === 3) { const v = n.nodeValue.replace(/​/g, ""); if (v) to.append(v); return; }
+      if (n.nodeType !== 1) return;
+      const t = n.tagName, inText = /^(P|H1|H2|H3)$/.test(to.tagName || "");
+      if (DROP.has(t)) return;
+      if (t === "BR") { to.append(document.createElement("br")); return; }
+      const keep = (e) => { const st = keepStyle ? styleOf(n) : ""; if (st) e.setAttribute("style", st); return e; }; // 굵게·기울임 등에 붙은 색·크기도 유지한다.
+      if (INLINE[t]) { const e = keep(document.createElement(INLINE[t])); walk(n, e); to.append(e); return; }
+      if (t === "SPAN" || t === "FONT" || t === "MARK") {
+        let st = keepStyle ? styleOf(n) : "";
+        if (keepStyle && t === "FONT" && !st) { const c = n.getAttribute("color"); if (c && SAFE_COLOR.test(c)) st = "color:" + c; }
+        if (keepStyle && t === "MARK" && !st) st = "background-color:" + MARKS[0][1];
+        if (!st) { walk(n, to); return; }
+        const e = document.createElement("span"); e.setAttribute("style", st); walk(n, e); to.append(e); return;
+      }
+      if (t === "A") {
+        const h = n.getAttribute("href") || "";
+        if (/^https?:\/\//i.test(h)) { const a = keep(document.createElement("a")); a.href = h; a.target = "_blank"; a.rel = "noopener noreferrer"; walk(n, a); to.append(a); } else walk(n, to);
+        return;
+      }
+      if (block && BLOCKS[t] && !inText) {
+        const tag = BLOCKS[t];
+        if (tag === "hr") { to.append(document.createElement("hr")); return; }
+        if (tag === "li" && !/^(UL|OL)$/.test(to.tagName || "")) { walk(n, to); return; }
+        const e = keep(document.createElement(tag));
+        if (tag === "li" && n.hasAttribute("data-c")) e.setAttribute("data-c", n.getAttribute("data-c") === "1" ? "1" : "0");
+        if (tag === "ul" && n.hasAttribute("data-chk")) e.setAttribute("data-chk", "");
+        walk(n, e); to.append(e); return;
+      }
+      if (/^(P|DIV|LI|H1|H2|H3|BLOCKQUOTE)$/.test(t)) { walk(n, to); if (n.nextSibling) to.append(document.createElement("br")); return; }
+      walk(n, to);
+    });
+  };
+  walk(src, root);
+  if (block) {
+    const kids = [...root.childNodes], isBlk = (n) => n.nodeType === 1 && /^(H1|H2|H3|P|UL|OL|BLOCKQUOTE|HR)$/.test(n.tagName);
+    root.replaceChildren(); let cur = null;
+    kids.forEach((n) => {
+      if (isBlk(n)) { cur = null; root.append(n); return; }
+      if (!cur && n.nodeType === 3 && !n.nodeValue.trim()) return;
+      if (!cur) { cur = document.createElement("p"); root.append(cur); }
+      cur.append(n);
+    });
+    root.querySelectorAll("ul,ol").forEach((l) => [...l.childNodes].forEach((c) => { if (c.nodeType === 3 || (c.nodeType === 1 && c.tagName !== "LI")) c.remove(); }));
+    root.querySelectorAll("p,h1,h2,h3,li").forEach((e) => { if (!e.textContent && !e.querySelector("br,ul,ol")) e.append(document.createElement("br")); });
+    if (!root.firstChild) root.innerHTML = "<p><br></p>";
+  } else {
+    while (root.lastChild && (root.lastChild.nodeName === "BR" || (root.lastChild.nodeType === 3 && !root.lastChild.nodeValue.trim()))) root.lastChild.remove();
+  }
+  return root.innerHTML;
+}
+// 정리된 HTML에서 검색·표시용 일반 글자를 뽑는다.
+function plainOf(html) {
+  const d = document.createElement("div"); d.innerHTML = html; // 반드시 cleanHtml을 거친 값만 받는다.
+  let out = "", line = "";
+  const flush = () => { out += line + "\n"; line = ""; };
+  const walk = (n) => n.childNodes.forEach((c) => {
+    if (c.nodeType === 3) line += c.nodeValue;
+    else if (c.nodeName === "BR") flush();
+    else if (/^(P|H1|H2|H3|LI|BLOCKQUOTE|HR)$/.test(c.nodeName)) { if (line) flush(); walk(c); if (line) flush(); }
+    else walk(c);
+  });
+  walk(d); if (line) flush();
+  return out.replace(/ /g, " ").replace(/\n+$/, "");
+}
+// 예전 메모(마크다운 글자)를 새 편집기용 HTML로 바꾼다.
+function mdInline(s) {
+  let out = "", last = 0, m; const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`|https?:\/\/[^\s<]+)/g;
+  while ((m = re.exec(s))) {
+    out += escHtml(s.slice(last, m.index)); const t = m[0];
+    if (t.startsWith("**")) out += "<b>" + escHtml(t.slice(2, -2)) + "</b>";
+    else if (t[0] === "`") out += "<code>" + escHtml(t.slice(1, -1)) + "</code>";
+    else { const tail = (/[.,;:!?)\]]+$/.exec(t) || [""])[0], url = tail ? t.slice(0, -tail.length) : t; out += `<a href="${escHtml(url)}">${escHtml(url)}</a>` + escHtml(tail); }
+    last = m.index + t.length;
+  }
+  return out + escHtml(s.slice(last));
+}
+function mdToHtml(text) {
+  const out = [], stack = [];
+  const open = (kind) => { out.push(kind === "ol" ? "<ol>" : kind === "chk" ? "<ul data-chk>" : "<ul>"); stack.push({ kind, tag: kind === "ol" ? "ol" : "ul" }); };
+  const closeTo = (n) => { while (stack.length > n) out.push("</li></" + stack.pop().tag + ">"); };
+  const item = (sp, kind, body, done) => {
+    let d = Math.min(Math.floor(sp.replace(/\t/g, "  ").length / 2), stack.length);
+    if (d < stack.length) {
+      closeTo(d + 1); out.push("</li>");
+      if (stack[d].kind !== kind) { out.push("</" + stack.pop().tag + ">"); open(kind); }
+    } else open(kind);
+    out.push(`<li${kind === "chk" ? ` data-c="${done ? 1 : 0}"` : ""}>${mdInline(body) || "<br>"}`);
+  };
+  String(text || "").split("\n").forEach((ln) => {
+    let m;
+    if ((m = /^(\s*)[-*]\s+\[( |x|X)\]\s?(.*)$/.exec(ln))) return item(m[1], "chk", m[3], m[2] !== " ");
+    if ((m = /^(\s*)[-*]\s+(.*)$/.exec(ln))) return item(m[1], "ul", m[2]);
+    if ((m = /^(\s*)\d+\.\s+(.*)$/.exec(ln))) return item(m[1], "ol", m[2]);
+    closeTo(0);
+    if ((m = /^(#{1,3})\s+(.*)$/.exec(ln))) out.push(`<h${m[1].length}>${mdInline(m[2]) || "<br>"}</h${m[1].length}>`);
+    else if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) out.push("<hr>");
+    else if ((m = /^>\s?(.*)$/.exec(ln))) out.push(`<blockquote>${mdInline(m[1]) || "<br>"}</blockquote>`);
+    else out.push(`<p>${mdInline(ln) || "<br>"}</p>`);
+  });
+  closeTo(0);
+  return out.join("");
+}
+
+/* ── 편집 칸 ── */
+let activeRt = null; // 리본이 서식을 적용할 편집 칸
+const syncEmpty = (ed) => { ed.dataset.empty = ed.textContent.replace(/[​\s]/g, "") || ed.querySelector("hr") ? "" : "1"; };
+const selNode = () => { const s = getSelection(); return s && s.rangeCount ? s.anchorNode : null; };
+const curBlock = (ed) => { const n = selNode(); const e = n && (n.nodeType === 3 ? n.parentElement : n); const b = e && e.closest("li,p,h1,h2,h3,blockquote"); return b && ed.contains(b) ? b : null; };
+function setCaret(node, off) { const s = getSelection(), r = document.createRange(); r.setStart(node, off); r.collapse(true); s.removeAllRanges(); s.addRange(r); }
+
+function blockShortcuts(ed, e) {
+  const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+  if (!ed.firstElementChild) { // 모두 지운 뒤에는 문단을 다시 만든다.
+    if (ed.textContent) document.execCommand("formatBlock", false, "p");
+    else { ed.innerHTML = "<p><br></p>"; setCaret(ed.firstChild, 0); }
+    return;
+  }
+  const blk = curBlock(ed); if (!blk) return;
+  const txt = blk.textContent.replace(/ /g, " ");
+  const clear = () => { blk.innerHTML = "<br>"; setCaret(blk, 0); };
+  if (e.inputType === "insertText" && e.data === " ") {
+    let m;
+    if ((m = /^(#{1,3}) $/.exec(txt)) && blk.tagName === "P") { clear(); document.execCommand("formatBlock", false, "h" + m[1].length); }
+    else if (/^[-*] $/.test(txt) && blk.tagName === "P") { clear(); document.execCommand("insertUnorderedList"); }
+    else if (/^1[.)] $/.test(txt) && blk.tagName === "P") { clear(); document.execCommand("insertOrderedList"); }
+    else if (/^(- )?\[( )?\] $/.test(txt) && blk.tagName === "P") { clear(); document.execCommand("insertUnorderedList"); const l = curBlock(ed)?.closest("ul"); if (l) { l.setAttribute("data-chk", ""); l.querySelectorAll(":scope > li").forEach((li) => li.setAttribute("data-c", "0")); } }
+    else if (/^> $/.test(txt) && blk.tagName === "P") { clear(); document.execCommand("formatBlock", false, "blockquote"); }
+    else if (/^\[( )?\] $/.test(txt) && blk.tagName === "LI" && blk.parentElement.tagName === "UL") { // "- "로 만든 목록 안에서 "[] "를 입력하면 체크 목록으로 바꾼다.
+      const l = blk.parentElement; clear(); l.setAttribute("data-chk", ""); l.querySelectorAll(":scope > li").forEach((li) => li.setAttribute("data-c", li.getAttribute("data-c") === "1" ? "1" : "0"));
+    }
+  } else if (e.inputType === "insertParagraph") {
+    const li = blk.tagName === "LI" ? blk : null;
+    if (li && li.parentElement.hasAttribute("data-chk")) li.setAttribute("data-c", "0"); // 이어서 만든 항목은 체크 해제 상태
+    const prev = blk.previousElementSibling;
+    if (prev && prev.tagName === "P" && /^(-{3,}|\*{3,})$/.test(prev.textContent.trim())) prev.replaceWith(document.createElement("hr"));
+  }
+}
+function autoLink() {
+  const s = getSelection(), n = s && s.anchorNode; if (!n || n.nodeType !== 3 || n.parentElement.closest("a")) return;
+  const m = /(https?:\/\/[^\s ]+?)[.,;:!?)]*[\s ]$/.exec(n.nodeValue.slice(0, s.anchorOffset)); if (!m) return;
+  try {
+    const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[1].length);
+    const a = document.createElement("a"); a.href = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; r.surroundContents(a);
+    const after = a.nextSibling; if (after) setCaret(after, after.nodeValue.length);
+  } catch {}
+}
+function bindRt(ed, o) {
+  const block = !!o.block;
+  ed.classList.add("rt"); ed.contentEditable = "true"; ed.setAttribute("role", "textbox"); ed.spellcheck = false;
+  if (block) ed.setAttribute("aria-multiline", "true");
+  ed.dataset.mode = block ? "block" : "inline"; ed._composing = false;
+  syncEmpty(ed);
+  // 한글 조합 중에는 편집 칸의 내용을 절대 바꾸지 않는다(조합 중인 글자가 사라지는 문제 방지).
+  ed.addEventListener("compositionstart", () => { ed._composing = true; });
+  ed.addEventListener("compositionend", () => { ed._composing = false; syncEmpty(ed); o.onInput && o.onInput(); });
+  ed.addEventListener("input", (e) => {
+    syncEmpty(ed);
+    if (!ed._composing) {
+      if (block) blockShortcuts(ed, e);
+      if (e.inputType === "insertText" && e.data === " ") autoLink();
+    }
+    o.onInput && o.onInput();
+  });
+  ed.addEventListener("focus", () => { activeRt = ed; syncRibbon(); });
+  ed.addEventListener("paste", (e) => {
+    const cd = e.clipboardData; if (!cd) return;
+    e.preventDefault();
+    const h = cd.getData("text/html"), t = cd.getData("text/plain");
+    if (block && h) document.execCommand("insertHTML", false, cleanHtml(h, true, false));
+    else document.execCommand("insertHTML", false, block ? t.split(/\r?\n/).map((l) => `<p>${escHtml(l) || "<br>"}</p>`).join("") : escHtml(t.replace(/\r?\n+/g, " ")));
+  });
+  ed.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "x") { e.preventDefault(); document.execCommand("strikeThrough"); ed.dispatchEvent(new Event("input", { bubbles: true })); }
+  });
+  ed.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a"); if (a && ed.contains(a) && (e.ctrlKey || e.metaKey || ed._wasBlurred)) { e.preventDefault(); window.open(a.href, "_blank", "noopener,noreferrer"); } });
+  ed.addEventListener("pointerdown", () => { ed._wasBlurred = document.activeElement !== ed; });
+  return ed;
+}
+
+/* ── 떠 있는 작은 창(색상표·항목 설정) ── */
+const pop = el("div", "popover pop-fixed"); pop.hidden = true; pop.setAttribute("role", "dialog");
+document.body.append(pop);
+let popAnchor = null;
+function closePop() { pop.hidden = true; popAnchor = null; pop.onpointerdown = null; pop.onmousedown = null; }
+function openPop(anchor, nodes, keepFocus) {
+  if (popAnchor === anchor && !pop.hidden) { closePop(); return; }
+  pop.replaceChildren(...nodes); pop.hidden = false; popAnchor = anchor;
+  const keep = keepFocus ? (e) => { if (!e.target.closest("input, select, textarea")) e.preventDefault(); } : null;
+  pop.onpointerdown = keep; pop.onmousedown = keep;
+  pop.style.left = "0px"; pop.style.top = "0px";
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const x = Math.min(Math.max(8, r.left), Math.max(8, innerWidth - w - 8));
+  let y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  pop.style.left = x + "px"; pop.style.top = y + "px";
+}
+document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !pop.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop(); }, true);
+window.addEventListener("resize", closePop);
+function paletteNodes(list, pick, autoLabel, current) {
+  const grid = el("div", "sw-grid");
+  list.forEach(([name, hex]) => {
+    const b = el("button", "sw"); b.type = "button"; b.style.background = hex; b.title = name; b.setAttribute("aria-label", name);
+    if (current && current.toLowerCase() === hex) b.setAttribute("aria-pressed", "true");
+    b.addEventListener("click", () => pick(hex)); grid.append(b);
+  });
+  const auto = el("button", "btn btn-neutral-outline btn-xs", autoLabel); auto.type = "button"; auto.addEventListener("click", () => pick(""));
+  return [grid, auto];
+}
+
+/* ── 리본(서식 도구) ── */
+const SENTINEL = "rgb(1, 2, 3)";
+const unwrap = (n) => { while (n.firstChild) n.before(n.firstChild); n.remove(); };
+function colorCmd(ed, kind, value) {
+  const prop = kind === "fore" ? "color" : "backgroundColor", css = kind === "fore" ? "color" : "background-color", def = kind === "fore" ? "var(--pds-fg-neutral)" : "transparent";
+  document.execCommand("styleWithCSS", false, true);
+  document.execCommand(kind === "fore" ? "foreColor" : "hiliteColor", false, value || "#010203");
+  if (value) return;
+  // 기본값(색 없음): 임시 색을 입힌 칸을 찾아, 바깥 색을 지우거나 '기본색' 표시로 바꾼다.
+  const marks = [...ed.querySelectorAll("[style]")].filter((x) => x.style[prop] === SENTINEL);
+  marks.forEach((sp) => {
+    for (let a = sp.parentElement; a && a !== ed; a = a.parentElement) { // 안쪽 임시 색 칸들이 바깥 요소의 글자를 모두 덮으면 바깥 색은 필요 없다.
+      if (a.style && a.style[prop] && marks.filter((x) => a.contains(x)).map((x) => x.textContent).join("") === a.textContent) a.style.removeProperty(css);
+    }
+    sp.style.setProperty(css, def);
+  });
+  marks.forEach((sp) => {
+    let o = sp.parentElement, outer = false;
+    while (o && o !== ed) { if (o.style && o.style[prop]) { outer = true; break; } o = o.parentElement; }
+    if (!outer) { sp.style.removeProperty(css); if (!sp.getAttribute("style")) { sp.removeAttribute("style"); if (sp.tagName === "SPAN") unwrap(sp); } }
+  });
+}
+function sizeCmd(ed, px) {
+  const s = getSelection(); if (!s.rangeCount) return;
+  if (s.isCollapsed) { const b = curBlock(ed) || ed; const r = document.createRange(); r.selectNodeContents(b); s.removeAllRanges(); s.addRange(r); }
+  document.execCommand("styleWithCSS", false, false);
+  document.execCommand("fontSize", false, "7");
+  const made = []; let first = null, last = null;
+  ed.querySelectorAll('font[size="7"]').forEach((f) => {
+    if (px) { const sp = document.createElement("span"); sp.style.fontSize = px + "px"; while (f.firstChild) sp.append(f.firstChild); f.replaceWith(sp); made.push(sp); }
+    else { const kids = [...f.childNodes]; if (kids.length) { first = first || kids[0]; last = kids[kids.length - 1]; } unwrap(f); }
+  });
+  made.forEach((sp) => sp.querySelectorAll("span[style]").forEach((x) => { x.style.removeProperty("font-size"); if (!x.getAttribute("style")) unwrap(x); }));
+  const a = made.length ? made[0] : first, z = made.length ? made[made.length - 1] : last;
+  if (a) { const r = document.createRange(); r.setStartBefore(a); r.setEndAfter(z); s.removeAllRanges(); s.addRange(r); }
+}
+function rtCmd(fn) {
+  const ed = activeRt; if (!ed || !ed.isConnected) return;
+  if (document.activeElement !== ed) { ed.focus(); if (ed._range) { const s = getSelection(); s.removeAllRanges(); s.addRange(ed._range); } }
+  closePop();
+  fn(ed);
+  ed.dispatchEvent(new Event("input", { bubbles: true }));
+  syncRibbon();
+}
+const ribbon = $("ribbon"), rbBtns = [];
+function rbBtn(label, title, fn, o = {}) {
+  const b = el("button", "btn btn-ghost btn-xs rb " + (o.cls || "")); b.type = "button"; b.title = title; b.setAttribute("aria-label", title);
+  if (o.bar) { const w = el("span", "rb-ico"); w.append(el("span", null, label), el("span", "rb-bar")); b.append(w); b._bar = w.lastChild; } else b.textContent = label;
+  b.addEventListener("pointerdown", (e) => e.preventDefault());
+  b.addEventListener("mousedown", (e) => e.preventDefault());
+  b.addEventListener("click", () => fn(b));
+  b.dataset.blk = o.blk ? "1" : ""; if (o.state) b.dataset.state = o.state;
+  ribbon.append(b); rbBtns.push(b); return b;
+}
+const rbSep = () => ribbon.append(el("span", "rb-sep"));
+let lastFore = "", lastMark = MARKS[0][1];
+const fmt = (cmd) => rtCmd(() => { document.execCommand("styleWithCSS", false, false); document.execCommand(cmd); });
+rbBtn("B", "굵게 (Ctrl+B)", () => fmt("bold"), { cls: "rb-b", state: "bold" });
+rbBtn("I", "기울임 (Ctrl+I)", () => fmt("italic"), { cls: "rb-i", state: "italic" });
+rbBtn("U", "밑줄 (Ctrl+U)", () => fmt("underline"), { cls: "rb-u", state: "underline" });
+rbBtn("S", "취소선 (Ctrl+Shift+X)", () => fmt("strikeThrough"), { cls: "rb-s", state: "strikeThrough" });
+rbBtn("x₂", "아래 첨자", () => fmt("subscript"), { state: "subscript" });
+rbBtn("x²", "위 첨자", () => fmt("superscript"), { state: "superscript" });
+rbSep();
+const foreBtn = rbBtn("A", "글자색", (b) => openPop(b, [el("span", "field-label", "글자색"), ...paletteNodes(COLORS, (hex) => { lastFore = hex; paintBars(); rtCmd((ed) => colorCmd(ed, "fore", hex)); }, "기본 색", lastFore)], true), { bar: true });
+const markBtn = rbBtn("형광펜", "형광펜", (b) => openPop(b, [el("span", "field-label", "형광펜"), ...paletteNodes(MARKS, (hex) => { lastMark = hex || lastMark; paintBars(); rtCmd((ed) => colorCmd(ed, "hilite", hex)); }, "형광펜 없음", lastMark)], true), { bar: true });
+function paintBars() { foreBtn._bar.style.background = lastFore || "var(--pds-fg-neutral)"; markBtn._bar.style.background = lastMark; }
+paintBars();
+rbBtn("글자 크기", "글자 크기", (b) => {
+  const grid = el("div", "size-list");
+  SIZES.forEach((n) => { const x = el("button", "btn btn-neutral-outline btn-xs", String(n)); x.type = "button"; x.addEventListener("click", () => rtCmd((ed) => sizeCmd(ed, n))); grid.append(x); });
+  const d = el("button", "btn btn-neutral-outline btn-xs", "기본 크기"); d.type = "button"; d.addEventListener("click", () => rtCmd((ed) => sizeCmd(ed, 0)));
+  openPop(b, [el("span", "field-label", "글자 크기 (px)"), grid, d], true);
+});
+rbBtn("서식 지우기", "서식 지우기", () => rtCmd((ed) => {
+  document.execCommand("styleWithCSS", false, false); document.execCommand("removeFormat");
+  const s = getSelection(); ed.querySelectorAll("span[style]").forEach((sp) => { if (s.containsNode(sp, true)) unwrap(sp); });
+}));
+rbSep();
+const inBlock = (ed) => ed.dataset.mode === "block";
+const heading = (n) => rtCmd((ed) => { const b = curBlock(ed); if (!inBlock(ed) || (b && b.tagName === "LI")) return; document.execCommand("formatBlock", false, b && b.tagName === "H" + n ? "p" : "h" + n); });
+rbBtn("제목1", "제목 1", () => heading(1), { blk: 1 });
+rbBtn("제목2", "제목 2", () => heading(2), { blk: 1 });
+rbBtn("제목3", "제목 3", () => heading(3), { blk: 1 });
+rbBtn("목록", "글머리 기호 목록", () => rtCmd((ed) => { if (inBlock(ed)) document.execCommand("insertUnorderedList"); }), { blk: 1 });
+rbBtn("번호", "번호 목록", () => rtCmd((ed) => { if (inBlock(ed)) document.execCommand("insertOrderedList"); }), { blk: 1 });
+rbBtn("체크", "체크 목록", () => rtCmd((ed) => {
+  if (!inBlock(ed)) return;
+  const list = curBlock(ed)?.closest("ul");
+  if (list && ed.contains(list)) { if (list.hasAttribute("data-chk")) list.removeAttribute("data-chk"); else { list.setAttribute("data-chk", ""); list.querySelectorAll(":scope > li").forEach((li) => li.setAttribute("data-c", li.getAttribute("data-c") === "1" ? "1" : "0")); } return; }
+  document.execCommand("insertUnorderedList");
+  const l = curBlock(ed)?.closest("ul"); if (l) { l.setAttribute("data-chk", ""); l.querySelectorAll(":scope > li").forEach((li) => li.setAttribute("data-c", "0")); }
+}), { blk: 1 });
+rbBtn("인용", "인용", () => rtCmd((ed) => { const b = curBlock(ed); if (!inBlock(ed) || (b && b.tagName === "LI")) return; document.execCommand("formatBlock", false, b && b.tagName === "BLOCKQUOTE" ? "p" : "blockquote"); }), { blk: 1 });
+rbBtn("구분선", "구분선", () => rtCmd((ed) => { if (inBlock(ed)) document.execCommand("insertHorizontalRule"); }), { blk: 1 });
+rbSep();
+rbBtn("내어쓰기", "내어쓰기 (Shift+Tab)", () => rtCmd((ed) => { if (inBlock(ed)) document.execCommand("outdent"); else ed._indent && ed._indent(-1); }));
+rbBtn("들여쓰기", "들여쓰기 (Tab)", () => rtCmd((ed) => { if (inBlock(ed)) document.execCommand("indent"); else ed._indent && ed._indent(1); }));
+function syncRibbon() {
+  const ok = !!(activeRt && activeRt.isConnected);
+  rbBtns.forEach((b) => { b.disabled = !ok || (b.dataset.blk === "1" && activeRt.dataset.mode !== "block"); });
+  rbBtns.forEach((b) => {
+    if (!b.dataset.state) return;
+    let on = false; try { on = ok && document.activeElement === activeRt && document.queryCommandState(b.dataset.state); } catch {}
+    b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("btn-neutral-weak", on); b.classList.toggle("btn-ghost", !on);
+  });
+}
+document.addEventListener("selectionchange", () => {
+  const s = getSelection();
+  if (activeRt && s.rangeCount && activeRt.contains(s.anchorNode)) activeRt._range = s.getRangeAt(0).cloneRange();
+  syncRibbon();
+});
+document.addEventListener("focusout", () => setTimeout(syncRibbon, 0));
+document.execCommand("defaultParagraphSeparator", false, "p");
+syncRibbon();
+
 /* ───────── 할 일 블록 ───────── */
+const LVL_MAX = 3;
+const taskColor = (t) => t.color || (blocks.get(t.blockId) || {}).color || "";
+// 할 일은 order 순서 + lvl(들여쓰기 단계)으로 묶음(상위 항목 + 하위 항목)을 이룬다.
+function todoStruct(blockId) {
+  const mine = tasks.filter((t) => t.blockId === blockId).sort((a, b) => (a.order - b.order) || (a.id < b.id ? -1 : 1));
+  const groups = [], depth = new Map(); let g = null, prev = 0;
+  for (const t of mine) {
+    let d = clamp(Math.round(+t.lvl || 0), 0, LVL_MAX);
+    if (!g || d === 0) { d = 0; g = { top: t, members: [] }; groups.push(g); } else d = Math.min(d, prev + 1);
+    depth.set(t.id, d); prev = d; g.members.push(t);
+  }
+  const subtree = (t) => {
+    const gr = groups.find((x) => x.members.includes(t)); if (!gr) return [];
+    const i = gr.members.indexOf(t), d = depth.get(t.id), out = [];
+    for (let j = i + 1; j < gr.members.length && depth.get(gr.members[j].id) > d; j++) out.push(gr.members[j]);
+    return out;
+  };
+  return { mine, groups, depth, subtree };
+}
+// 화면에 보이는 순서: 묶음은 (미완료 먼저, 마감일, 등록순), 묶음 안은 order 순. 접힌 항목의 하위는 숨긴다.
+function todoRows(blockId) {
+  const S = todoStruct(blockId);
+  S.groups.sort((a, b) => (+!!a.top.done - +!!b.top.done) || (a.top.due || "9999").localeCompare(b.top.due || "9999") || (a.top.order - b.top.order));
+  const rows = [];
+  S.groups.forEach((g) => {
+    let hideBelow = -1;
+    g.members.forEach((t, i) => {
+      const d = S.depth.get(t.id);
+      if (hideBelow >= 0 && d > hideBelow) return;
+      hideBelow = -1;
+      const next = g.members[i + 1], hasKids = !!next && S.depth.get(next.id) > d;
+      let hidden = 0;
+      if (hasKids && t.collapsed) { hideBelow = d; for (let j = i + 1; j < g.members.length && S.depth.get(g.members[j].id) > d; j++) hidden++; }
+      rows.push({ t, depth: d, hasKids, collapsed: hasKids && !!t.collapsed, hidden, g });
+    });
+  });
+  return { ...S, rows };
+}
+function upd(t, patch, refresh = true) {
+  Object.assign(t, patch);
+  run(fs.updateDoc(ref("tasks", t.id), patch));
+  if (refresh) views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
+}
+// lastTask 바로 뒤(다른 묶음 사이)에 count개를 끼워 넣을 order 값을 만든다.
+function orderAfter(blockId, lastTask, count) {
+  const seq = () => tasks.filter((t) => t.blockId === blockId).map((t) => t.order).sort((a, b) => a - b);
+  for (let tries = 0; tries < 2; tries++) {
+    const s = seq(), a = lastTask.order, nxt = s.find((o) => o > a);
+    if (nxt === undefined) return Array.from({ length: count }, (_, i) => Math.max(Date.now(), a + 1) + i);
+    const step = (nxt - a) / (count + 1);
+    if (step >= 0.001) return Array.from({ length: count }, (_, i) => a + step * (i + 1));
+    const base = s[0]; // 간격이 너무 좁아지면 전체 번호를 다시 매긴다.
+    tasks.filter((t) => t.blockId === blockId).sort((x, y) => x.order - y.order).forEach((t, i) => { const o = base + i * 10; if (t.order !== o) { t.order = o; run(fs.updateDoc(ref("tasks", t.id), { order: o })); } });
+  }
+  return Array.from({ length: count }, (_, i) => lastTask.order + 0.001 * (i + 1));
+}
+function indentTask(task, dir) {
+  const bId = task.blockId, S = todoRows(bId), entry = S.rows.find((r) => r.t.id === task.id); if (!entry) return;
+  const d = entry.depth, sub = S.subtree(task), all = [task, ...sub];
+  if (dir < 0) { if (d === 0) return; all.forEach((t) => upd(t, { lvl: S.depth.get(t.id) - 1 }, false)); }
+  else {
+    if (Math.max(...all.map((t) => S.depth.get(t.id))) + 1 > LVL_MAX) return;
+    if (d === 0) {
+      const gi = S.groups.indexOf(entry.g); if (gi <= 0) return;
+      const pg = S.groups[gi - 1], last = pg.members[pg.members.length - 1], ords = orderAfter(bId, last, all.length);
+      all.forEach((t, i) => upd(t, { lvl: S.depth.get(t.id) + 1, order: ords[i] }, false));
+      if (pg.top.collapsed) upd(pg.top, { collapsed: false }, false);
+    } else {
+      const prev = S.rows[S.rows.indexOf(entry) - 1];
+      if (!prev || prev.g !== entry.g || prev.depth < d) return;
+      all.forEach((t) => upd(t, { lvl: S.depth.get(t.id) + 1 }, false));
+      if (prev.t.collapsed && prev.depth === d) upd(prev.t, { collapsed: false }, false);
+    }
+  }
+  views.forEach((v) => v.refreshTasks && v.refreshTasks(true));
+}
+function deleteTask(t) {
+  const sub = todoStruct(t.blockId).subtree(t), go = () => [t, ...sub].forEach((x) => run(fs.deleteDoc(ref("tasks", x.id))));
+  if (!sub.length) go();
+  else askConfirm("하위 항목도 삭제하시겠습니까?", `'${t.text}' 항목과 하위 항목 ${sub.length}개가 삭제됩니다. 되돌릴 수 없습니다.`, go);
+}
+function itemPop(anchor, t, depth, addChild) {
+  const nodes = [];
+  const f = el("div", "field"); f.append(el("span", "field-label", "마감일"));
+  const row = el("div", "pop-row"), di = dateInput("input"); di.value = validDate(t.due) ? t.due : ""; di.setAttribute("aria-label", "마감일");
+  const clear = el("button", "btn btn-neutral-outline btn-s", "지우기"); clear.type = "button";
+  const err = el("p", "pds-t-body3 pop-err"); err.hidden = true;
+  di.addEventListener("change", () => { // 입력 도중의 값(예: 0002년)은 무시하고, 올바른 날짜만 저장한다.
+    if (!di.value) { err.hidden = true; upd(t, { due: "" }); return; }
+    if (validDate(di.value)) { err.hidden = true; upd(t, { due: di.value }); }
+  });
+  di.addEventListener("blur", () => { if (di.value && !validDate(di.value)) { err.textContent = "연도는 1900~2100년 사이의 4자리로 입력하십시오."; err.hidden = false; } });
+  clear.addEventListener("click", () => { di.value = ""; err.hidden = true; upd(t, { due: "" }); });
+  row.append(di, clear); f.append(row, err); nodes.push(f);
+  const cf = el("div", "field"); cf.append(el("span", "field-label", "항목 색상"), ...paletteNodes(COLORS, (hex) => { upd(t, { color: hex }); closePop(); }, "블록 색상 따르기", t.color));
+  nodes.push(cf);
+  if (depth < LVL_MAX) { const add = el("button", "btn btn-neutral-outline btn-s", "하위 항목 추가"); add.type = "button"; add.addEventListener("click", () => { closePop(); addChild(); }); nodes.push(add); }
+  openPop(anchor, nodes, false);
+}
+
 function buildTodo(b) {
-  let list, count, editing = false, dirty = false;
+  let list, dirty = false, draft = null, draftEd = null, formErr, colorBtn, refocus = null, lastColor = b.color || "";
+  const paintColor = (c) => { v.el.classList.toggle("has-bc", !!c); if (c) v.el.style.setProperty("--bc", c); else v.el.style.removeProperty("--bc"); colorBtn.classList.toggle("has-bc", !!c); };
   const v = frame(b, (blk, body, slot) => {
-    count = el("span", "badge badge-neutral-weak"); slot.append(count);
+    colorBtn = iconButton(ICON.palette, "블록 색상"); slot.append(colorBtn);
+    colorBtn.addEventListener("click", () => openPop(colorBtn, [el("span", "field-label", "블록 색상 (색을 지정하지 않은 항목에 적용)"), ...paletteNodes(COLORS, (hex) => { patchBlock(blk.id, { color: hex }); paintColor(hex); closePop(); v.refreshTasks(true); views.forEach((x) => x !== v && x.refreshTasks && x.refreshTasks(true)); }, "기본 색", (blocks.get(blk.id) || {}).color)], false));
     const form = el("form", "todo-form");
-    const text = el("input", "input grow"); text.placeholder = "할 일을 입력하십시오"; text.maxLength = 200; text.required = true; text.setAttribute("aria-label", "할 일");
-    const due = el("input", "input date"); due.type = "date"; due.setAttribute("aria-label", "마감일");
+    const text = el("div", "input grow todo-add pds-t-body2"); text.dataset.ph = "할 일을 입력하십시오"; text.setAttribute("aria-label", "할 일");
+    bindRt(text, { block: false });
+    const due = dateInput("input date"); due.setAttribute("aria-label", "마감일");
     const add = el("button", "btn btn-neutral-solid btn-m", "추가"); add.type = "submit";
     form.append(text, due, add);
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const t = text.value.trim(); if (!t) return;
-      run(fs.setDoc(fs.doc(col("tasks")), { blockId: blk.id, text: t, due: due.value || "", done: false, order: Date.now() }));
-      text.value = ""; text.focus();
+    formErr = el("p", "pds-t-body3 pop-err"); formErr.hidden = true;
+    const submit = () => {
+      const html = cleanHtml(text.innerHTML, false), plain = plainOf(html).replace(/\n+/g, " ").trim(); if (!plain) return;
+      if (due.value && !validDate(due.value)) { formErr.textContent = "마감일의 연도는 1900~2100년 사이의 4자리로 입력하십시오."; formErr.hidden = false; due.focus(); return; }
+      formErr.hidden = true;
+      run(fs.setDoc(fs.doc(col("tasks")), { blockId: blk.id, text: plain, html, due: due.value || "", done: false, doneAt: 0, order: Date.now(), lvl: 0, color: "", collapsed: false }));
+      text.innerHTML = ""; syncEmpty(text); text.focus();
+    };
+    form.addEventListener("submit", (e) => { e.preventDefault(); submit(); });
+    text.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && e.altKey) { e.preventDefault(); document.execCommand("insertLineBreak"); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
     });
+    due.addEventListener("input", () => { if (!due.value || validDate(due.value)) formErr.hidden = true; });
     list = el("ul", "todo-list pds-t-body2");
-    body.append(form, list);
+    body.append(form, formErr, list);
     return { focusFirst: () => text.focus() };
   });
-  function row(t) {
-    const li = el("li");
-    const chk = makeCheck(t.done, t.text);
-    chk.addEventListener("click", () => run(fs.updateDoc(ref("tasks", t.id), { done: !t.done, doneAt: t.done ? 0 : Date.now() })));
-    // 글자를 누르면 수정할 수 있다.
-    const label = el("button", "todo-text pds-t-body2" + (t.done ? " done" : ""), t.text);
-    label.type = "button"; label.title = "눌러서 수정";
-    label.style.cssText = "border:0;background:transparent;padding:0;font:inherit;cursor:text;";
-    label.addEventListener("click", () => {
-      editing = true;
-      const input = el("input", "input todo-edit"); input.value = t.text; input.maxLength = 200; input.setAttribute("aria-label", "할 일 수정");
-      label.replaceWith(input); input.focus(); input.select();
-      let done = false;
-      const finish = (save) => {
-        if (done) return; done = true; editing = false;
-        const nv = input.value.trim();
-        if (save && nv && nv !== t.text) run(fs.updateDoc(ref("tasks", t.id), { text: nv }));
-        v.refreshTasks(true);
-      };
-      input.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
-      input.addEventListener("blur", () => finish(true));
+  paintColor(b.color);
+
+  function bindItem(ed, t) {
+    const key = "x" + t.id, current = () => cleanHtml(t.html || escHtml(t.text), false);
+    const save = () => {
+      const html = cleanHtml(ed.innerHTML, false), plain = plainOf(html).replace(/\n+/g, " ").trim();
+      if (!plain || (html === current() && plain === t.text)) return;
+      Object.assign(t, { html, text: plain });
+      run(fs.updateDoc(ref("tasks", t.id), { html, text: plain }));
+    };
+    bindRt(ed, { block: false, onInput: () => schedule(key, save, 700) });
+    ed._indent = (dir) => { flush(key); refocus = t.id; indentTask(t, dir); };
+    ed.addEventListener("blur", () => {
+      flush(key);
+      if (!plainOf(cleanHtml(ed.innerHTML, false)).trim() && !ed._composing) { ed.innerHTML = current(); syncEmpty(ed); }
     });
-    li.append(chk, label);
+    ed.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && e.altKey) { e.preventDefault(); document.execCommand("insertLineBreak"); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ed.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); clearTimeout(timers.get(key)?.t); timers.delete(key); ed.innerHTML = current(); syncEmpty(ed); ed.blur(); }
+      else if (e.key === "Tab") { e.preventDefault(); ed._indent(e.shiftKey ? -1 : 1); }
+    });
+  }
+  function row(e) {
+    const t = e.t, li = el("li", "todo-item" + (t.done ? " is-done" : ""));
+    li.dataset.id = t.id; li.dataset.depth = e.depth; li.style.setProperty("--d", e.depth);
+    const c = taskColor(t); if (c) { li.classList.add("has-c"); li.style.setProperty("--ic", c); }
+    if (e.hasKids) {
+      const fold = iconButton(e.collapsed ? ICON.next : ICON.down, e.collapsed ? "하위 항목 펼치기" : "하위 항목 접기"); fold.classList.add("fold"); fold.setAttribute("aria-expanded", String(!e.collapsed));
+      fold.addEventListener("click", () => upd(t, { collapsed: !e.collapsed }));
+      li.append(fold);
+    } else li.append(el("span", "fold-sp"));
+    const chk = makeCheck(t.done, t.text);
+    chk.addEventListener("click", () => upd(t, { done: !t.done, doneAt: t.done ? 0 : Date.now() }));
+    const ed = el("div", "todo-text pds-t-body2"); ed.setAttribute("aria-label", "할 일 (Alt+Enter: 줄바꿈, Tab: 하위 항목)");
+    ed.innerHTML = cleanHtml(t.html || escHtml(t.text), false);
+    bindItem(ed, t);
+    li.append(chk, ed);
+    if (e.collapsed) li.append(el("span", "badge badge-neutral-weak", `하위 ${e.hidden}개`));
     if (t.done && t.doneAt) {
       const left = Math.max(1, Math.ceil((t.doneAt + ARCHIVE_MS - Date.now()) / 86400000));
       li.append(el("span", "badge badge-neutral-weak", `${left}일 후 보관`));
     }
+    const more = iconButton(ICON.more, "항목 설정 (마감일·색상·하위 항목)"); more.classList.add("more");
+    const addChild = () => { if (t.collapsed) upd(t, { collapsed: false }, false); draft = { parent: t.id }; v.refreshTasks(true); };
+    more.addEventListener("click", () => itemPop(more, t, e.depth, addChild));
     if (t.due) {
-      const today = todayStr();
-      const tone = !t.done && t.due < today ? "critical" : t.due === today ? "informative" : "neutral";
-      li.append(el("span", `badge badge-${tone}-weak`, t.due.slice(5).replace("-", "/")));
+      const today = todayStr(), ok = validDate(t.due);
+      const tone = !ok ? "critical" : !t.done && t.due < today ? "critical" : t.due === today ? "informative" : "neutral";
+      const bd = el("button", `badge badge-${tone}-weak badge-btn`, ok ? t.due.slice(5).replace("-", "/") : "날짜 확인"); bd.type = "button"; bd.title = ok ? `마감일 ${t.due} (눌러서 수정)` : "마감일 형식이 올바르지 않습니다. 눌러서 다시 지정하십시오.";
+      bd.addEventListener("click", () => itemPop(bd, t, e.depth, addChild));
+      li.append(bd);
     }
-    const del = iconButton(ICON.trash, "항목 삭제");
-    del.addEventListener("click", () => run(fs.deleteDoc(ref("tasks", t.id))));
-    li.append(del);
+    const del = iconButton(ICON.trash, "항목 삭제"); del.addEventListener("click", () => deleteTask(t));
+    li.append(more, del);
     return li;
   }
+  function draftRow(parent) {
+    const me = draft, li = el("li", "todo-item todo-draft"); li.style.setProperty("--d", parent.depth + 1);
+    const ed = el("div", "todo-text pds-t-body2"); ed.dataset.ph = "하위 항목을 입력하십시오 (Enter: 추가, Esc: 취소)"; ed.setAttribute("aria-label", "하위 항목");
+    bindRt(ed, { block: false });
+    const create = () => {
+      const html = cleanHtml(ed.innerHTML, false), plain = plainOf(html).replace(/\n+/g, " ").trim(); if (!plain) return false;
+      const pt = tasks.find((x) => x.id === parent.t.id); if (!pt) return false;
+      const last = [pt, ...todoStruct(b.id).subtree(pt)].pop(), [ord] = orderAfter(b.id, last, 1), r = fs.doc(col("tasks"));
+      const data = { blockId: b.id, text: plain, html, due: "", done: false, doneAt: 0, order: ord, lvl: parent.depth + 1, color: "", collapsed: false };
+      tasks.push({ id: r.id, ...data }); run(fs.setDoc(r, data)); return true;
+    };
+    ed.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && e.altKey) { e.preventDefault(); document.execCommand("insertLineBreak"); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (create()) v.refreshTasks(true); }
+      else if (e.key === "Escape") { e.preventDefault(); draft = null; v.refreshTasks(true); }
+    });
+    ed.addEventListener("blur", () => setTimeout(() => {
+      if (!ed.isConnected || !document.hasFocus() || draft !== me || document.activeElement === ed) return; // 다른 창으로 나갔다 돌아오는 경우에는 그대로 둔다.
+      create(); draft = null; v.refreshTasks(true);
+    }, 0));
+    li.append(el("span", "fold-sp"), el("span", "fold-sp"), ed);
+    draftEd = ed; return li;
+  }
   v.refreshTasks = (force) => {
-    if (editing && !force) { dirty = true; return; }
-    dirty = false;
-    const mine = tasks.filter((t) => t.blockId === b.id).sort(taskSort);
-    count.textContent = `남은 ${mine.filter((t) => !t.done).length} / 전체 ${mine.length}`;
-    if (!mine.length) { const p = el("li", "todo-empty pds-t-body3", "등록된 할 일이 없습니다."); list.replaceChildren(p); return; }
-    list.replaceChildren(...mine.map(row));
+    const a = document.activeElement;
+    if (!force && a && list.contains(a) && (a.classList.contains("rt") || a.closest(".rt"))) { dirty = true; return; }
+    dirty = false; draftEd = null;
+    const { rows } = todoRows(b.id), out = rows.map(row);
+    if (draft) {
+      const pi = rows.findIndex((r) => r.t.id === draft.parent);
+      if (pi < 0) draft = null;
+      else { let j = pi + 1; while (j < rows.length && rows[j].depth > rows[pi].depth) j++; out.splice(j, 0, draftRow(rows[pi])); }
+    }
+    if (!out.length) out.push(el("li", "todo-empty pds-t-body3", "등록된 할 일이 없습니다."));
+    list.replaceChildren(...out);
+    if (draftEd) draftEd.focus();
+    else if (refocus) { const e = list.querySelector(`[data-id="${refocus}"] .todo-text`); refocus = null; if (e) { e.focus(); const r = document.createRange(), s = getSelection(); r.selectNodeContents(e); r.collapse(false); s.removeAllRanges(); s.addRange(r); } }
   };
+  v.el.addEventListener("focusout", () => setTimeout(() => {
+    if (dirty && document.hasFocus() && !(list.contains(document.activeElement) && document.activeElement.closest(".rt"))) v.refreshTasks(true);
+  }, 0));
+  const baseUpdate = v.update;
+  v.update = (nb) => { baseUpdate(nb); if ((nb.color || "") !== lastColor) { lastColor = nb.color || ""; paintColor(lastColor); v.refreshTasks(); } };
   return v;
 }
 
 /* ───────── 메모 블록 ───────── */
-// 간단한 마크다운: # 제목, **굵게**, `코드`, - 목록, 1. 번호 목록, - [ ] 체크리스트, > 인용, --- 구분선, 주소 자동 링크
-function inlineMd(text) {
-  const f = document.createDocumentFragment();
-  const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`|https?:\/\/[^\s<]+)/g;
-  let last = 0, m;
-  while ((m = re.exec(text))) {
-    if (m.index > last) f.append(text.slice(last, m.index));
-    const t = m[0];
-    if (t.startsWith("**")) f.append(el("strong", null, t.slice(2, -2)));
-    else if (t[0] === "`") f.append(el("code", "md-code", t.slice(1, -1)));
-    else {
-      const tail = (/[.,;:!?)\]]+$/.exec(t) || [""])[0];
-      const url = tail ? t.slice(0, -tail.length) : t;
-      const a = el("a", null, url); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      f.append(a); if (tail) f.append(tail);
-    }
-    last = m.index + t.length;
-  }
-  if (last < text.length) f.append(text.slice(last));
-  return f;
-}
-function renderMd(text, onToggle) {
-  const out = [];
-  const indent = (node, sp) => { const d = Math.floor(sp.replace(/\t/g, "  ").length / 2); if (d) node.style.paddingLeft = `calc(var(--pds-sp-16) * ${d})`; return node; };
-  text.split("\n").forEach((ln, i) => {
-    let m;
-    if ((m = /^(#{1,3})\s+(.*)$/.exec(ln))) {
-      const n = m[1].length, h = el("p", `md-line md-h${n} ${["pds-t-h3", "pds-t-sub1", "pds-t-sub2"][n - 1]}`);
-      h.append(inlineMd(m[2])); out.push(h);
-    } else if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) out.push(el("div", "md-hr"));
-    else if ((m = /^>\s?(.*)$/.exec(ln))) { const q = el("p", "md-line md-quote pds-t-body2"); q.append(inlineMd(m[1])); out.push(q); }
-    else if ((m = /^(\s*)[-*]\s+\[( |x|X)\]\s?(.*)$/.exec(ln))) {
-      const done = m[2] !== " ", row = indent(el("div", "md-row pds-t-body2"), m[1]);
-      const chk = makeCheck(done, m[3] || "항목"); chk.addEventListener("click", () => onToggle(i));
-      const t = el("span", done ? "md-done" : ""); t.append(inlineMd(m[3]));
-      row.append(chk, t); out.push(row);
-    } else if ((m = /^(\s*)[-*]\s+(.*)$/.exec(ln))) {
-      const row = indent(el("div", "md-row pds-t-body2"), m[1]); const t = el("span"); t.append(inlineMd(m[2]));
-      row.append(el("span", "md-mark", "•"), t); out.push(row);
-    } else if ((m = /^(\s*)(\d+)\.\s+(.*)$/.exec(ln))) {
-      const row = indent(el("div", "md-row pds-t-body2"), m[1]); const t = el("span"); t.append(inlineMd(m[3]));
-      row.append(el("span", "md-mark", m[2] + "."), t); out.push(row);
-    } else if (!ln.trim()) out.push(el("div", "md-gap"));
-    else { const p = el("p", "md-line pds-t-body2"); p.append(inlineMd(ln)); out.push(p); }
-  });
-  return out;
-}
-const MEMO_TOOLS = [["제목", "line", "## "], ["굵게", "bold"], ["목록", "line", "- "], ["체크", "line", "- [ ] "], ["인용", "line", "> "]];
-const LIST_PREFIX = /^(#{1,3} |- \[[ xX]\] |[-*] |\d+\. |> )/;
-
 function buildMemo(b) {
-  let ta, viewEl, bar, status, modeBtn, mode = (b.text || "").trim() ? "view" : "edit";
+  let ed, status, acks = 0;
   const key = "m" + b.id;
+  const incoming = (x) => cleanHtml(x.html || (x.text ? mdToHtml(x.text) : ""), true);
   const v = frame(b, (blk, body, slot) => {
-    status = el("span", "badge badge-neutral-weak", "저장됨");
-    modeBtn = el("button", "btn btn-neutral-weak btn-xs"); modeBtn.type = "button";
-    slot.append(status, modeBtn);
-    bar = el("div", "memo-bar");
-    ta = el("textarea", "input input-area memo-text"); ta.placeholder = "메모를 입력하십시오. 줄 앞에 '- [ ] '를 쓰면 체크리스트가 됩니다."; ta.setAttribute("aria-label", "메모 내용");
-    viewEl = el("div", "memo-view"); viewEl.tabIndex = 0;
-    body.append(bar, ta, viewEl);
-
+    status = el("span", "badge badge-neutral-weak", "저장됨"); slot.append(status);
+    ed = el("div", "memo-edit pds-t-body2"); ed.dataset.ph = "메모를 입력하십시오. 줄 앞에 '# ', '- ', '[] ', '> '를 입력하면 제목·목록·체크·인용이 됩니다."; ed.setAttribute("aria-label", "메모 내용");
+    ed.innerHTML = incoming(b);
+    body.append(ed);
     const save = () => {
-      const text = ta.value; blocks.get(blk.id).text = text; status.textContent = "저장 중…";
+      const html = cleanHtml(ed.innerHTML, true), text = plainOf(html), bb = blocks.get(blk.id);
+      if (bb) { bb.html = html; bb.text = text; }
+      status.textContent = "저장 중…";
       schedule(key, () => {
-        const p = patchBlock(blk.id, { text });
-        if (p) p.then(() => { if (!hasPending(key)) status.textContent = "저장됨"; }).catch(() => { status.textContent = "저장 실패"; });
+        acks++;
+        const p = patchBlock(blk.id, { html, text });
+        if (!p) { acks--; return; }
+        p.then(() => { acks--; if (!hasPending(key) && !acks) status.textContent = "저장됨"; }).catch(() => { acks--; status.textContent = "저장 실패"; });
       });
     };
-    const fire = () => ta.dispatchEvent(new Event("input", { bubbles: true }));
-    MEMO_TOOLS.forEach(([name, kind, prefix]) => {
-      const btn = el("button", "btn btn-ghost btn-xs", name); btn.type = "button";
-      btn.addEventListener("pointerdown", (e) => e.preventDefault()); // 글 입력 칸의 포커스를 유지
-      btn.addEventListener("click", () => { kind === "bold" ? wrapBold() : linePrefix(prefix); fire(); ta.focus(); });
-      bar.append(btn);
+    bindRt(ed, { block: true, onInput: save });
+    ed.addEventListener("blur", () => flush(key));
+    ed.addEventListener("click", (e) => { // 체크 목록의 상자를 누르면 체크가 바뀐다.
+      const li = e.target.closest && e.target.closest("li"); if (!li || !ed.contains(li) || !li.parentElement.hasAttribute("data-chk")) return;
+      const r = li.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX - r.left < 28 && e.clientY - r.top < 28) { li.setAttribute("data-c", li.getAttribute("data-c") === "1" ? "0" : "1"); save(); }
     });
-    function wrapBold() {
-      const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
-      ta.setRangeText(`**${sel}**`, s, e, "end");
-      if (s === e) ta.setSelectionRange(s + 2, s + 2);
-    }
-    function linePrefix(prefix) {
-      const val = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
-      const a = val.lastIndexOf("\n", s - 1) + 1; let z = val.indexOf("\n", e); if (z < 0) z = val.length;
-      const lines = val.slice(a, z).split("\n");
-      const all = lines.every((l) => l.startsWith(prefix));
-      const next = lines.map((l) => (all ? l.slice(prefix.length) : prefix + l.replace(LIST_PREFIX, ""))).join("\n");
-      ta.setRangeText(next, a, z, "select");
-    }
-    ta.addEventListener("input", save);
-    ta.addEventListener("blur", () => flush(key));
-    // 목록 줄에서 Enter를 누르면 다음 항목을 이어서 만든다. 비어 있는 항목에서 누르면 목록을 끝낸다.
-    ta.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || e.shiftKey || e.isComposing || ta.selectionStart !== ta.selectionEnd) return;
-      const val = ta.value, s = ta.selectionStart, a = val.lastIndexOf("\n", s - 1) + 1;
-      const m = /^(\s*)(- \[[ xX]\] |[-*] |(\d+)\. )(.*)$/.exec(val.slice(a, s));
-      if (!m) return;
-      e.preventDefault();
-      if (!m[4].trim()) ta.setRangeText("", a, s, "end");
-      else {
-        const p = m[3] ? `${m[1]}${+m[3] + 1}. ` : m[2].startsWith("- [") ? `${m[1]}- [ ] ` : m[1] + m[2];
-        ta.setRangeText("\n" + p, s, s, "end");
-      }
-      fire();
+    ed.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      const li = curBlock(ed)?.closest("li");
+      if (e.key === "Tab" && li) { e.preventDefault(); document.execCommand(e.shiftKey ? "outdent" : "indent"); ed.dispatchEvent(new Event("input", { bubbles: true })); }
+      else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && li && li.parentElement.hasAttribute("data-chk")) { e.preventDefault(); li.setAttribute("data-c", li.getAttribute("data-c") === "1" ? "0" : "1"); save(); }
     });
-
-    function renderView() {
-      const t = (blocks.get(blk.id) || blk).text || "";
-      viewEl.replaceChildren(...(t.trim() ? renderMd(t, toggleLine) : [el("p", "memo-placeholder pds-t-body2", "내용이 없습니다. 눌러서 입력하십시오.")]));
-    }
-    function toggleLine(i) {
-      const lines = ta.value.split("\n");
-      lines[i] = lines[i].replace(/\[( |x|X)\]/, (x, c) => (c === " " ? "[x]" : "[ ]"));
-      ta.value = lines.join("\n"); save(); renderView();
-    }
-    function setMode(m) {
-      mode = m; ta.hidden = bar.hidden = m !== "edit"; viewEl.hidden = m !== "view";
-      modeBtn.textContent = m === "edit" ? "보기" : "편집";
-      if (m === "view") renderView();
-    }
-    ta.value = b.text || "";
-    setMode(mode);
-    modeBtn.addEventListener("click", () => { if (mode === "edit") { flush(key); setMode("view"); } else { setMode("edit"); ta.focus(); } });
-    viewEl.addEventListener("click", (e) => { if (e.target.closest("button, a")) return; setMode("edit"); ta.focus(); });
-    viewEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === viewEl) { setMode("edit"); ta.focus(); } });
     return {
-      focusFirst: () => { setMode("edit"); ta.focus(); },
-      focusOut(root) { // 메모 밖으로 나가면 보기 화면으로 돌아간다. 전환 중의 일시적인 포커스 이동은 무시한다.
-        setTimeout(() => {
-          if (mode !== "edit" || !ta.value.trim() || !document.hasFocus() || root.contains(document.activeElement)) return;
-          flush(key); setMode("view");
-        }, 0);
-      },
-      update(nb) { if (!hasPending(key) && ta.value !== (nb.text || "")) { ta.value = nb.text || ""; if (mode === "view") renderView(); } }
+      focusFirst: () => ed.focus(),
+      // 입력 중이거나 조합 중이거나 저장 중일 때는 서버에서 온 값으로 덮어쓰지 않는다.
+      update(nb) {
+        if (document.activeElement === ed || ed._composing || hasPending(key) || acks) return;
+        const h = incoming(nb);
+        if (cleanHtml(ed.innerHTML, true) !== h) { ed.innerHTML = h; syncEmpty(ed); }
+      }
     };
   });
-  v.el.addEventListener("focusout", () => v.focusOut(v.el));
   return v;
 }
 
@@ -1261,6 +1752,12 @@ function dueMap() {
   const due = new Map();
   tasks.filter((t) => t.due && !t.done).forEach((t) => { (due.get(t.due) || due.set(t.due, []).get(t.due)).push(t); });
   return due;
+}
+// 사용자가 고른 색(#rrggbb)을 달력 항목에 입힌다. 색이 없으면 기본(녹색 계열)을 쓴다.
+function tint(node, hex) {
+  if (!hex) return;
+  node.style.setProperty("--shape-stroke", hex);
+  node.style.setProperty("--shape-fill", `color-mix(in srgb, ${hex} 18%, transparent)`);
 }
 function dayInfo(s, due) {
   const hols = Hol.on(s), evs = eventsOn(s), tk = due.get(s) || [];
@@ -1301,13 +1798,16 @@ function buildCalendar(b) {
       const btn = el("button", "cal-day" + (d.getMonth() !== month ? " out" : "") + (dow === 0 || di.off ? " off" : dow === 6 ? " sat" : "") + (s === tstr ? " today" : "") + (s === sel ? " sel" : ""));
       btn.type = "button"; btn.dataset.date = s;
       const items = [];
-      di.hols.forEach((h) => items.push({ tone: h.off ? "critical" : "neutral", text: h.name, minor: !h.off }));
+      di.hols.forEach((h) => items.push({ hol: true, minor: !h.off, text: h.name })); // 공휴일은 빨간 글자로만 표시한다.
       di.evs.forEach((e) => items.push({ tone: e.tone, text: (evTime(e) ? evTime(e).slice(0, 5) + " " : "") + e.title }));
-      if (di.tasks.length) items.push({ tone: "brand", text: `할 일 ${di.tasks.length}건` });
+      di.tasks.forEach((t) => items.push({ tone: "brand", color: taskColor(t), text: t.text }));
       const dots = el("span", "cal-dots");
-      items.filter((x) => !x.minor).slice(0, 4).forEach((x) => dots.append(el("span", `cal-dot t-${x.tone}`)));
+      items.filter((x) => !x.hol).slice(0, 4).forEach((x) => { const d = el("span", `cal-dot t-${x.tone}`); tint(d, x.color); dots.append(d); });
       const chips = el("span", "cal-chips pds-t-body3");
-      items.slice(0, 3).forEach((x) => { chips.append(el("span", `cal-chip t-${x.tone}`, x.text)); });
+      items.slice(0, 3).forEach((x) => {
+        if (x.hol) { chips.append(el("span", "cal-hol" + (x.minor ? " minor" : ""), x.text)); return; }
+        const c = el("span", `cal-chip t-${x.tone}`, x.text); tint(c, x.color); chips.append(c);
+      });
       if (items.length > 3) chips.append(el("span", "cal-more", `+${items.length - 3}`));
       btn.append(el("span", "cal-num", String(d.getDate())), dots, chips);
       const names = di.hols.map((h) => h.name).join(", ");
@@ -1321,7 +1821,7 @@ function buildCalendar(b) {
     const d = new Date(sel + "T00:00:00"), di = dayInfo(sel, due);
     const head = el("p", "pds-t-sub2", `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOWN[d.getDay()]})`); head.style.margin = "0";
     const ul = el("ul", "cal-items");
-    di.hols.forEach((h) => { const li = el("li", `cal-item t-${h.off ? "critical" : "neutral"}`); li.append(el("span", "when", h.off ? "공휴일" : "기념일"), el("span", "what", h.name)); ul.append(li); });
+    di.hols.forEach((h) => { const li = el("li", "cal-item is-hol" + (h.off ? "" : " minor")); li.append(el("span", "when", h.off ? "공휴일" : "기념일"), el("span", "what", h.name)); ul.append(li); });
     di.evs.forEach((e) => {
       const li = el("li"); const btn = el("button", `cal-item t-${e.tone}`); btn.type = "button";
       btn.append(el("span", "when", evTime(e) || "종일"), el("span", "what", e.title));
@@ -1329,7 +1829,7 @@ function buildCalendar(b) {
       btn.addEventListener("click", () => openEvent(e));
       li.append(btn); ul.append(li);
     });
-    di.tasks.forEach((t) => { const li = el("li", "cal-item t-brand"); li.append(el("span", "when", "할 일"), el("span", "what", t.text)); ul.append(li); });
+    di.tasks.forEach((t) => { const li = el("li", "cal-item t-brand"); tint(li, taskColor(t)); li.append(el("span", "when", "할 일"), el("span", "what", t.text)); ul.append(li); });
     if (!ul.children.length) ul.append(el("li", "cal-month", "등록된 일정이 없습니다."));
     const parts = [head, ul];
     const offs = [];
@@ -1384,6 +1884,8 @@ $("ev-form").addEventListener("submit", (e) => {
   const allDay = $("ev-allday").checked, st = $("ev-stime").value, et = $("ev-etime").value, repeat = $("ev-repeat").value, until = $("ev-until").value;
   if (!title) return evError("제목을 입력하십시오.");
   if (!start) return evError("시작일을 선택하십시오.");
+  const badYear = "날짜의 연도는 1900~2100년 사이의 4자리로 입력하십시오.";
+  if (!validDate(start) || !validDate(end) || (until && !validDate(until))) return evError(badYear);
   if (end < start) return evError("종료일은 시작일보다 빠를 수 없습니다.");
   if (!allDay && end === start && st && et && et < st) return evError("종료 시간이 시작 시간보다 빠릅니다.");
   if (repeat !== "none" && until && until < start) return evError("반복 종료일은 시작일보다 빠를 수 없습니다.");
@@ -1498,7 +2000,8 @@ const archiving = new Set();
 // 완료한 지 ARCHIVE_DAYS가 지난 할 일을 보관함(archive)으로 옮긴다. 같은 번호로 저장하므로 여러 기기에서 동시에 실행되어도 중복되지 않는다.
 function sweepArchive() {
   if (!user || !blocks.size) return;
-  const now = Date.now();
+  const now = Date.now(), structs = new Map();
+  const kids = (t) => { if (!structs.has(t.blockId)) structs.set(t.blockId, todoStruct(t.blockId)); return structs.get(t.blockId).subtree(t); };
   tasks.forEach((t) => {
     if (!t.done || !blocks.has(t.blockId)) return;
     if (!t.doneAt) { // 보관 기능 이전에 완료한 항목은 지금부터 기간을 센다.
@@ -1506,9 +2009,10 @@ function sweepArchive() {
       return;
     }
     if (now - t.doneAt < ARCHIVE_MS || archiving.has(t.id)) return;
+    if (kids(t).length) return; // 하위 항목이 남아 있으면 하위 항목이 먼저 보관된 뒤에 옮긴다.
     archiving.add(t.id);
     const b = blocks.get(t.blockId);
-    fs.setDoc(ref("archive", t.id), { text: t.text, due: t.due || "", blockId: t.blockId, blockTitle: (b && b.title) || NAME.todo, doneAt: t.doneAt, archivedAt: now })
+    fs.setDoc(ref("archive", t.id), { text: t.text, html: t.html || "", color: t.color || "", due: t.due || "", blockId: t.blockId, blockTitle: (b && b.title) || NAME.todo, doneAt: t.doneAt, archivedAt: now })
       .then(() => fs.deleteDoc(ref("tasks", t.id)))
       .then(() => archiving.delete(t.id))
       .catch((e) => { archiving.delete(t.id); banner(errText(e)); });
@@ -1520,20 +2024,38 @@ const arch = $("archive-dialog");
 let archItems = [], archShown = 100;
 const dateText = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 function archError(text) { $("archive-error-text").textContent = text || ""; $("archive-error").hidden = !text; }
-async function openArchive() {
-  $("archive-search").value = ""; archShown = 100; archError("");
-  $("archive-count").textContent = "불러오는 중입니다.";
-  $("archive-list").replaceChildren();
-  arch.showModal();
+async function loadArchive() {
   try {
     const snap = await fs.getDocs(col("archive"));
     archItems = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   } catch (e) { archItems = []; archError(errText(e) || "보관함을 불러오지 못했습니다."); }
   renderArchive();
 }
+async function openArchive() {
+  $("archive-search").value = ""; archShown = 100; archError("");
+  $("archive-count").textContent = "불러오는 중입니다.";
+  $("archive-list").replaceChildren();
+  arch.showModal();
+  await loadArchive();
+}
+// 보관함이 어떻게 보이는지 확인할 수 있도록 예시 항목을 넣고 지운다(예시 항목에는 sample 표시가 붙는다).
+async function addSamples() {
+  archError("");
+  const now = Date.now(), list = [["[예시] 주간 품질 회의 자료 정리", 6], ["[예시] 라인 점검 일지 제출", 9], ["[예시] 협력업체 납품 서류 확인", 14], ["[예시] 월간 클레임 현황 보고", 30]];
+  try {
+    await Promise.all(list.map(([text, d]) => fs.setDoc(fs.doc(col("archive")), { text, html: "", color: "", due: "", blockId: "", blockTitle: "예시", doneAt: now - d * 86400000, archivedAt: now - (d - 5) * 86400000, sample: true })));
+    await loadArchive();
+  } catch (e) { archError(errText(e)); }
+}
+async function removeSamples() {
+  archError("");
+  try { await Promise.all(archItems.filter((a) => a.sample).map((a) => fs.deleteDoc(ref("archive", a.id)))); archItems = archItems.filter((a) => !a.sample); renderArchive(); }
+  catch (e) { archError(errText(e)); }
+}
 function renderArchive(note) {
   const q = $("archive-search").value.trim().toLowerCase();
   const list = q ? archItems.filter((a) => `${a.text} ${a.blockTitle || ""}`.toLowerCase().includes(q)) : archItems;
+  $("archive-sample-del").hidden = !archItems.some((a) => a.sample);
   $("archive-count").textContent = note || `총 ${archItems.length}건${q ? ` · 검색 결과 ${list.length}건` : ""}`;
   const rows = list.slice(0, archShown).map((a) => {
     const li = el("li", "arch-row"), main = el("span", "arch-main");
@@ -1559,7 +2081,7 @@ async function restoreArchive(a) {
   const target = todos.find((b) => b.id === a.blockId) || todos[0];
   if (!target) { archError("복원할 할 일 블록이 없습니다. 할 일 블록을 먼저 만들어 주십시오."); return; }
   try {
-    await fs.setDoc(ref("tasks", a.id), { blockId: target.id, text: a.text, due: a.due || "", done: false, doneAt: 0, order: Date.now() });
+    await fs.setDoc(ref("tasks", a.id), { blockId: target.id, text: a.text, html: a.html || "", color: a.color || "", due: a.due || "", done: false, doneAt: 0, order: Date.now(), lvl: 0, collapsed: false });
     await fs.deleteDoc(ref("archive", a.id));
     archItems = archItems.filter((x) => x.id !== a.id);
     renderArchive(`'${a.text}' 항목을 '${target.title || NAME.todo}' 블록으로 복원했습니다.`);
@@ -1567,6 +2089,8 @@ async function restoreArchive(a) {
 }
 $("open-archive").addEventListener("click", () => { closeMenus(); openArchive(); });
 $("archive-close").addEventListener("click", () => arch.close());
+$("archive-sample").addEventListener("click", addSamples);
+$("archive-sample-del").addEventListener("click", removeSamples);
 $("archive-form").addEventListener("submit", (e) => e.preventDefault());
 $("archive-search").addEventListener("input", () => { archShown = 100; renderArchive(); });
 
@@ -1579,7 +2103,7 @@ function normalize(id, d) {
   const num = (v, f) => (Number.isFinite(v) ? v : f);
   const w = clamp(Math.round(num(d.w, dw)), mw, COLS);
   return { id, type, w, h: Math.max(mh, Math.round(num(d.h, dh))), x: clamp(Math.round(num(d.x, 0)), 0, COLS - w), y: Math.max(0, Math.round(num(d.y, 0))),
-    title: d.title || "", text: d.text || "", kind: d.kind || "rect", tone: d.tone || "brand", label: d.label || "",
+    title: d.title || "", text: d.text || "", html: d.html || "", color: d.color || "", kind: d.kind || "rect", tone: d.tone || "brand", label: d.label || "",
     fill: d.fill === "none" ? "none" : "solid", dash: !!d.dash, sw: [1, 2, 4].includes(d.sw) ? d.sw : 2, fs: FS[d.fs] ? d.fs : "m", bold: !!d.bold };
 }
 
@@ -1610,7 +2134,7 @@ function onBlocks(snap) {
   }
 }
 function onTasks(snap) {
-  tasks = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.blockId);
+  tasks = snap.docs.map((d) => { const x = d.data(); return { id: d.id, ...x, text: x.text || "", html: x.html || "", lvl: +x.lvl || 0, color: x.color || "", collapsed: !!x.collapsed, order: Number.isFinite(x.order) ? x.order : 0 }; }).filter((t) => t.blockId);
   views.forEach((v) => v.refreshTasks && v.refreshTasks());
   if (!$("search-panel").hidden) runSearch();
   sweepArchive();
@@ -1627,7 +2151,7 @@ function createBlock(type) {
   const { x, y } = findFree(w, h);
   const r = fs.doc(col("blocks"));
   pendingFocus = r.id;
-  run(fs.setDoc(r, { type, x, y, w, h, title: type === "shape" ? "" : NAME[type], text: "", kind: "rect", tone: "brand", label: "", fill: "solid", dash: false, sw: 2, fs: "m", bold: false, created: Date.now() }));
+  run(fs.setDoc(r, { type, x, y, w, h, title: type === "shape" ? "" : NAME[type], text: "", html: "", color: "", kind: "rect", tone: "brand", label: "", fill: "solid", dash: false, sw: 2, fs: "m", bold: false, created: Date.now() }));
 }
 document.querySelectorAll("[data-create]").forEach((b) => b.addEventListener("click", () => { createBlock(b.dataset.create); closeMenus(); }));
 $("autoalign").addEventListener("click", () => { autoAlign(); closeMenus(); });
@@ -1720,7 +2244,7 @@ $("search").addEventListener("keydown", (e) => {
 /* ───────── 키보드 단축키 ───────── */
 document.addEventListener("keydown", (e) => {
   const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
-  if (e.key === "Escape") { closeMenus(); if (!typing) select(null); return; }
+  if (e.key === "Escape") { closeMenus(); closePop(); if (!typing) select(null); return; }
   if (!user || typing || e.target.closest("dialog")) return;
   if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); $("search").focus(); return; }
   if (!selectedId || e.target.closest("button")) return;
@@ -1739,7 +2263,7 @@ function clearData() {
   timers.forEach((e) => clearTimeout(e.t)); timers.clear();
   unsubBlocks && unsubBlocks(); unsubTasks && unsubTasks(); unsubEvents && unsubEvents(); unsubBlocks = unsubTasks = unsubEvents = null;
   views.forEach((v) => v.el.remove()); views.clear(); blocks.clear(); tasks = []; events = []; archiving.clear(); archItems = []; if (arch.open) arch.close();
-  selectedId = null; pendingFocus = null; drag = null; preview = null;
+  selectedId = null; pendingFocus = null; drag = null; preview = null; activeRt = null; closePop(); syncRibbon();
   $("search").value = ""; closeSearch(); closeMenus(); banner("");
 }
 function signedIn(u) {
